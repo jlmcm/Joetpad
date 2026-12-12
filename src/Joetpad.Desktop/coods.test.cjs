@@ -37,3 +37,24 @@ test('require the entire response before an edit can be offered',async()=>{
   await assert.rejects(streamText(new Response(data)));
   assert.equal(await streamText(new Response(data+'data: {"type":"response.completed"}\n\n')),'New draft');
 });
+
+test('install, disable, reload and remove a versioned community plugin',()=>{
+  const fs=require('node:fs'),path=require('node:path');
+  const {Plugins}=require('./plugins.cjs');
+  const root=fs.mkdtempSync(path.join(require('node:os').tmpdir(),'joetpad-test-'));
+  try {
+    const manager=new Plugins(root);
+    const example=require('../../examples/writing-tools.joetpad.json');
+    manager.update('install',example);
+    assert.equal(manager.items[0].apiVersion,1);
+    assert.throws(()=>manager.update('install',example),/Remove/);
+    manager.update('toggle',example.id);
+    const restored=new Plugins(root);
+    assert.equal(restored.items[0].enabled,false);
+    assert.equal(restored.items[0].commands[0].text,example.commands[0].text);
+    restored.update('remove',example.id);
+    assert.deepEqual(new Plugins(root).items,[]);
+  } finally {
+    fs.rmSync(path.join(root,'plugins.json'),{force:true});fs.rmdirSync(root);
+  }
+});

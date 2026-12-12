@@ -21,7 +21,8 @@ async function checkCoods(app,page) {
   await app.evaluate(({dialog},file)=>{dialog.showOpenDialog=async()=>({canceled:false,filePaths:[file]});},plugin);
   await page.getByText('Install from file',{exact:true}).click();
   const installed=page.getByRole('switch',{name:'Writing tools'});
-  await installed.waitFor();
+  await installed.or(page.getByRole('alert')).first().waitFor();
+  if(!await installed.isVisible())throw Error(await page.getByRole('alert').innerText());
   await installed.click();
   await page.getByText('Uppercase selection').waitFor({state:'detached'});
   await installed.click();
@@ -54,6 +55,7 @@ async function checkCoods(app,page) {
     await face.click();
     const chat=await windows('/?coods');
     chat.on('pageerror',error=>console.error(error.message));
+    chat.on('console',entry=>{if(entry.type()==='error') console.error(entry.text().slice(0,200));});
     await chat.getByLabel('Local API base').fill('http://127.0.0.1:'+server.address().port+'/v1');
     await chat.getByText('Load models').click();
     await chat.getByText('Save connection').click();
@@ -89,6 +91,10 @@ async function checkCoods(app,page) {
     await page.keyboard.press('Control+w');
     await page.locator('.ProseMirror:visible p:empty,.ProseMirror:visible p:has(.ProseMirror-trailingBreak)').first().waitFor();
     console.log('PASS chat toggle, local endpoint, explicit document attachment, preview, apply, undo, stale edit protection');
+  } catch(error) {
+    const chat=app.windows().find(w=>w.url().endsWith('/?coods'));
+    if(chat)console.error('Chat state',await chat.locator('body').innerText({timeout:1500}));
+    throw error;
   } finally {server.closeAllConnections();server.close();}
 }
 module.exports={checkCoods};

@@ -2,7 +2,7 @@ const {BrowserWindow,screen,Menu,dialog,shell,safeStorage}=require('electron');
 const fs=require('node:fs');
 const path=require('node:path');
 const {randomUUID}=require('node:crypto');
-const {Plugins,manifest}=require('./plugins.cjs');
+const {Plugins}=require('./plugins.cjs');
 const {Vault}=require('./coods-auth.cjs');
 const {Providers}=require('./coods-models.cjs');
 
@@ -26,7 +26,7 @@ class Companion {
         if(choice.canceled) return this.plugins.state();
         const file=choice.filePaths[0];
         if(fs.statSync(file).size>65536) throw Error('Choose a plugin under 64 KB.');
-        value=manifest(JSON.parse(fs.readFileSync(file,'utf8')));
+        value=JSON.parse(fs.readFileSync(file,'utf8').replace(/^\uFEFF/,''));
       }
       this.plugins.update(action,value);
       if(['enable','cat','reset'].includes(action)) this.showPet();

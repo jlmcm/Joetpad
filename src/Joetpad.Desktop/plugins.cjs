@@ -22,7 +22,7 @@ function manifest(input) {
       throw Error('Unsupported plugin command.');
     return {label,action,text:typeof text==='string'?text:''};
   });
-  return {id:input.id,name:input.name,commands,enabled:input.enabled!==false};
+  return {apiVersion:1,id:input.id,name:input.name,commands,enabled:input.enabled!==false};
 }
 
 class Plugins {

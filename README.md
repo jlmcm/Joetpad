@@ -4,7 +4,8 @@
 <h1 align="center">Joetpad 01.03.00</h1>
 <p align="center">Take notes, paste screenshots, and edit code in one Windows app.</p>
 <p align="center">
-  <a href="https://github.com/jlmcm/Joetpad/actions?query=branch%3A01.03.00">Windows builds for 01.03.00</a>
+  <a href="https://github.com/jlmcm/Joetpad/actions/runs/48924807956/artifacts/16595221592"><img src="docs/download-windows.svg" alt="Download Joetpad for Windows" width="274"></a>
+  <br>Windows x64 · GitHub sign-in required · <a href="https://github.com/jlmcm/Joetpad/actions/runs/48924807956">Test results</a>
 </p>
 <p align="center">
   <a href="https://github.com/jlmcm/Joetpad/archive/refs/heads/01.03.00.zip">Source code</a> ·
@@ -55,7 +56,7 @@ For a picture, PDF or another unsupported document, choose **Open in default app
 
 ## Install on Windows
 
-Select the matching successful **Release Joetpad 01.03.00** run above and download **Joetpad-Windows** from Artifacts while signed in. Extract the ZIP and run **Joetpad-Setup.exe** on 64-bit Windows. The unsigned installer includes .NET and offers a Visual Studio solution. Windows may show an unknown publisher warning.
+Sign in to GitHub and choose **Download for Windows** above. GitHub stores this build until 2027-03-12. After that, use the [Windows builds](https://github.com/jlmcm/Joetpad/actions?query=branch%3A01.03.00) or build the source below. Extract the ZIP and run **Joetpad-Setup.exe** on 64-bit Windows. The unsigned installer includes .NET and offers a Visual Studio solution. Windows may show an unknown publisher warning.
 
 ## Open a folder in its own tab
 

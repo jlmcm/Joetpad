@@ -20,6 +20,9 @@ Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "Solution Items", "Solution 
 		Build.ps1 = Build.ps1
 		Directory.Build.props = Directory.Build.props
 		README.md = README.md
+		tests\windows\editor.cjs = tests\windows\editor.cjs
+		tests\windows\package.json = tests\windows\package.json
+		.github\workflows\windows.yml = .github\workflows\windows.yml
 	EndProjectSection
 EndProject
 Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "Joetpad.Desktop", "Joetpad.Desktop", "{725B8F02-E83A-543F-9DF1-042BA767BDB8}"

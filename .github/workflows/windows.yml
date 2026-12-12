@@ -34,6 +34,19 @@ jobs:
       - name: Build Windows installer
         shell: pwsh
         run: ./tools/Installer.ps1
+      - name: Install and test Joetpad in an isolated Windows profile
+        timeout-minutes: 4
+        shell: pwsh
+        run: |
+          $target = Join-Path $env:RUNNER_TEMP 'Joetpad-Installed'
+          $setup = Start-Process -FilePath '.\artifacts\Joetpad-Setup.exe' -ArgumentList @('/VERYSILENT','/SUPPRESSMSGBOXES','/NORESTART','/TASKS="project"',"/DIR=`"$target`"") -WindowStyle Hidden -PassThru -Wait
+          if ($setup.ExitCode -ne 0) { throw "Setup failed with code $($setup.ExitCode)" }
+          $desktop = [Environment]::GetFolderPath('Desktop')
+          if (!(Test-Path "$desktop\Joetpad\Joetpad.sln")) { throw 'Solution was not installed.' }
+          Set-Location tests/windows
+          npm install
+          if ($LASTEXITCODE) { throw 'Test dependency restore failed.' }
+          npm test
       - name: Archive verified installer
         if: startsWith(github.event.head_commit.message, 'Release ') || github.event_name == 'workflow_dispatch'
         uses: actions/upload-artifact@v4

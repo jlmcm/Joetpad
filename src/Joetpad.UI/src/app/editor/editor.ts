@@ -90,6 +90,10 @@ export class Editor implements AfterViewInit, OnDestroy {
       },
     });
     this.refresh();
+    if (!this.writing) {
+      const {spell,wrap,direction,lineNumbers} = this.ui.prefs();
+      this.area.configure({numbers:lineNumbers,wrap,spell,direction,language:fileLanguage(this.note().path)});
+    }
   }
   ngOnDestroy() { this.view?.destroy(); this.area?.destroy(); }
   private makeState(text: string) {

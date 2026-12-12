@@ -20,6 +20,19 @@ This installer is unsigned. Windows may show an unknown publisher warning. The r
 
 ![Joetpad editing a formatted note with a syntax-highlighted code snippet](https://github.com/jlmcm/Joetpad/releases/latest/download/Joetpad.png)
 
+## Open a folder in its own tab
+
+Choose **File → Open folder**, click the folder beside the **+**, or press **Ctrl+Shift+O**. Each folder has a file tree on the left and its own row of open files underneath the main tabs.
+
+![Joetpad with standalone files, two folder tabs, a file tree and a second row of tabs](https://github.com/jlmcm/Joetpad/releases/latest/download/Folders.png)
+
+- Expand subfolders as needed. Click a file to edit it. If the file is already open, Joetpad takes you to its existing tab.
+- Select a standalone file to hide the tree and second row. Select a folder again to return to its last active document.
+- Drag a file tab onto the main row or choose **Move to main tabs**. The file keeps its edits and undo history. Its disk location stays the same.
+- Closing the last file leaves the folder open. Closing the folder asks about unsaved changes. **Cancel** keeps the group open.
+
+The [01.00.00 branch](https://github.com/jlmcm/Joetpad/tree/01.00.00) holds the original [Windows release](https://github.com/jlmcm/Joetpad/releases/tag/v1.0.8). The [01.01.00 branch](https://github.com/jlmcm/Joetpad/tree/01.01.00) adds folder tabs.
+
 ## Write a note
 
 New tabs open in the formatted editor. Type directly into the page, add headings and lists, or paste a screenshot with **Ctrl+V**. Drag the picture’s bottom-right corner to resize it. Double-click the handle to restore the original width. Save as Markdown to keep the picture and its dimensions in one file.
@@ -39,6 +52,7 @@ Use **Save As** and type a filename such as `Program.cs`, `server.js`, or `hello
 | Shortcut | Action |
 | --- | --- |
 | Ctrl+N / Ctrl+O | New tab / open a file |
+| Ctrl+Shift+O | Open a folder in its own tab |
 | Ctrl+S / Ctrl+Shift+S | Save / Save As |
 | Ctrl+Shift+M | Show Markdown source or return to formatted editing |
 | Ctrl+Shift+I | Insert a picture |
@@ -83,7 +97,7 @@ npm.cmd start
 | Project | Responsibility |
 | --- | --- |
 | Joetpad.UI | Angular standalone components, editor commands, UI state, typed HTTP client |
-| Joetpad.Desktop | Electron main process, restricted preload bridge, file dialogs and file encoding |
+| Joetpad.Desktop | Electron main process, restricted preload bridge, folder access, file dialogs and file encoding |
 | Joetpad.Api | Controllers, JSON endpoints, error handling and Swagger |
 | Joetpad.Application | Document models, validation, workspace service and storage interfaces |
 | Joetpad.Infrastructure | JSON repository, serialized unit of work and atomic file replacement |

@@ -85,6 +85,7 @@ Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "editor", "editor", "{57BE33
 		src\Joetpad.UI\src\app\editor\snippet.css = src\Joetpad.UI\src\app\editor\snippet.css
 		src\Joetpad.UI\src\app\editor\source-view.ts = src\Joetpad.UI\src\app\editor\source-view.ts
 		src\Joetpad.UI\src\app\editor\syntax.spec.ts = src\Joetpad.UI\src\app\editor\syntax.spec.ts
+		src\Joetpad.UI\src\app\editor\layout.spec.ts = src\Joetpad.UI\src\app\editor\layout.spec.ts
 		src\Joetpad.UI\src\app\editor\commands.ts = src\Joetpad.UI\src\app\editor\commands.ts
 		src\Joetpad.UI\src\app\editor\editor.html = src\Joetpad.UI\src\app\editor\editor.html
 		src\Joetpad.UI\src\app\editor\editor.ts = src\Joetpad.UI\src\app\editor\editor.ts

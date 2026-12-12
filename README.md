@@ -4,7 +4,8 @@
 <h1 align="center">Joetpad 01.02.00</h1>
 <p align="center">Take notes, paste screenshots, and edit code in one Windows app.</p>
 <p align="center">
-  <a href="https://github.com/jlmcm/Joetpad/actions?query=branch%3A01.02.00">Windows builds for 01.02.00</a>
+  <a href="https://github.com/jlmcm/Joetpad/actions/runs/48922660099/artifacts/16594502855"><img src="docs/download-windows.svg" alt="Download Joetpad for Windows" width="274"></a>
+  <br>Windows x64 · GitHub sign-in required · <a href="https://github.com/jlmcm/Joetpad/actions/runs/48922660099">Test results</a>
 </p>
 <p align="center">
   <a href="https://github.com/jlmcm/Joetpad/archive/refs/heads/01.02.00.zip">Source code</a> ·
@@ -35,7 +36,7 @@ For a picture, PDF or another unsupported document, choose **Open in default app
 
 ## Install on Windows
 
-Select the matching successful **Release Joetpad 01.02.00** run above and download **Joetpad-Windows** from Artifacts while signed in. Extract the ZIP and run **Joetpad-Setup.exe** on 64-bit Windows. The unsigned installer includes .NET and offers a Visual Studio solution. Windows may show an unknown publisher warning.
+Sign in to GitHub and choose **Download for Windows** above. GitHub stores this build until 2027-03-12. After that, use the [Windows builds](https://github.com/jlmcm/Joetpad/actions?query=branch%3A01.02.00) or build the source below. Extract the ZIP and run **Joetpad-Setup.exe** on 64-bit Windows. The unsigned installer includes .NET and offers a Visual Studio solution. Windows may show an unknown publisher warning.
 
 ## Open a folder in its own tab
 
@@ -118,7 +119,7 @@ npm.cmd start
 | Joetpad.Infrastructure | JSON repository, serialized unit of work and atomic file replacement |
 | Joetpad.Tests | Temporary workspace tests covering commit, rollback, conflicts and recovery |
 
-The packaged desktop starts its own API on a loopback port. **View → Swagger API** opens its API explorer. Changes from Swagger affect the active session. GET and PUT on `/api/workspace` read or replace a session with a revision check. `/api/documents` lists tabs, and `/api/documents/{id}` supports GET, PUT and DELETE.
+Each editor window has its own local API and recovery file. Detached windows with open tabs return when you restart with session recovery on. **View → Swagger API** opens its API explorer. Changes from Swagger affect the active session. GET and PUT on `/api/workspace` read or replace a session with a revision check. `/api/documents` lists tabs, and `/api/documents/{id}` supports GET, PUT and DELETE.
 
 ### Tests
 

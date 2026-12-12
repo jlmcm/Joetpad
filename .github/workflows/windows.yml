@@ -1,0 +1,62 @@
+name: Windows
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: windows-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22.19.0
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: 10.0.x
+      - name: Build desktop application
+        shell: pwsh
+        run: ./Build.ps1
+      - name: Check API and storage
+        run: dotnet run --project tests/Joetpad.Tests -c Release
+      - name: Check editor
+        run: npm --prefix src/Joetpad.UI test
+      - name: Check desktop integration
+        run: npm --prefix src/Joetpad.Desktop test
+      - name: Build Windows installer
+        if: startsWith(github.event.head_commit.message, 'Release ') || github.event_name == 'workflow_dispatch'
+        shell: pwsh
+        run: ./tools/Installer.ps1
+      - name: Archive verified installer
+        if: startsWith(github.event.head_commit.message, 'Release ') || github.event_name == 'workflow_dispatch'
+        uses: actions/upload-artifact@v4
+        with:
+          name: Joetpad-Windows
+          path: |
+            artifacts/Joetpad-Setup.exe
+            artifacts/Joetpad-Setup.exe.sha256
+          if-no-files-found: error
+
+  release:
+    needs: build
+    if: startsWith(github.event.head_commit.message, 'Release ') || github.event_name == 'workflow_dispatch'
+    runs-on: windows-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: Joetpad-Windows
+      - name: Publish tested Windows build
+        env:
+          GH_TOKEN: ${{ github.token }}
+        shell: pwsh
+        run: |
+          $version = "1.0.$env:GITHUB_RUN_NUMBER"
+          gh release create "v$version" Joetpad-Setup.exe Joetpad-Setup.exe.sha256 --repo $env:GITHUB_REPOSITORY --target $env:GITHUB_SHA --title "Joetpad $version for Windows" --notes "Download Joetpad-Setup.exe for 64-bit Windows. Includes the .NET runtime. This build is unsigned." --latest

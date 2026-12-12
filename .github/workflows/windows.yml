@@ -23,6 +23,19 @@ jobs:
       - name: Build desktop application
         shell: pwsh
         run: ./Build.ps1
+      - name: Report dependency audit
+        shell: pwsh
+        working-directory: src/Joetpad.UI
+        run: |
+          $full = npm audit --json | ConvertFrom-Json
+          $runtime = npm audit --omit=dev --json | ConvertFrom-Json
+          foreach ($item in $full.vulnerabilities.PSObject.Properties.Value) {
+            $scope = if ($runtime.vulnerabilities.PSObject.Properties.Name -contains $item.name) { 'runtime' } else { 'tooling' }
+            $fix = $item.fixAvailable | ConvertTo-Json -Compress
+            Write-Host "Audit $scope $($item.severity) $($item.name) $($item.range) fix=$fix"
+          }
+          if ($runtime.error -or $full.error) { throw 'Registry audit unavailable' }
+          exit 0
       - name: Check API and storage
         run: dotnet run --project tests/Joetpad.Tests -c Release
       - name: Check editor

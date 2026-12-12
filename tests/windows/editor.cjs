@@ -21,6 +21,24 @@ async function main() {
     const source = page.locator('.cm-content:visible');
     const toggle = page.locator('.mode-toggle');
     await rich.waitFor();
+    const example = [
+      '# Weekend project',
+      'Keep the **first version** simple. One command should create a note with today’s date.',
+      '## A dated filename',
+      '```csharp\nvar today = DateTime.Today;\nvar file = $"Notes-{today:yyyy-MM-dd}.md";\nConsole.WriteLine(file);\n```',
+      '## Next steps',
+      '- Try a different date format.\n- Save a sample note.\n- Add a screenshot of the result.',
+    ].join('\n\n');
+    await app.evaluate(({clipboard,ClipboardItem},text) =>
+      clipboard.write([new ClipboardItem({'text/plain':text})]),example);
+    await rich.focus();
+    await page.keyboard.press('Control+v');
+    await rich.locator('h1').waitFor();
+    await rich.locator('.snippet code .hljs-keyword').first().waitFor();
+    await page.keyboard.press('Control+Home');
+    await page.screenshot({path:join(process.env.GITHUB_WORKSPACE,'artifacts','Joetpad.png'),animations:'disabled',caret:'hide'});
+    await page.keyboard.press('Control+z');
+    await rich.locator('h1').waitFor({state:'detached'});
     await page.locator('button[title="Settings"]').click();
     await page.getByRole('switch',{name:'Line numbers'}).click();
     await page.getByRole('button',{name:'Back to editor'}).click();

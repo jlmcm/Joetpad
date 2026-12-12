@@ -1,0 +1,36 @@
+name: Prepare npm lockfiles
+on:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/lockfiles.yml']
+permissions:
+  contents: write
+jobs:
+  pin:
+    if: github.event.head_commit.message == 'Prepare reproducible Windows dependency lockfiles'
+    runs-on: windows-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22.19.0
+      - name: Resolve the three manifests without running package scripts
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          foreach ($path in @('src/Joetpad.UI','src/Joetpad.Desktop','tests/windows')) {
+            Push-Location $path
+            npm install --ignore-scripts --package-lock-only
+            if ($LASTEXITCODE) { throw 'Resolution failed' }
+            npm audit fix --ignore-scripts --package-lock-only
+            if (!(Test-Path package-lock.json)) { throw 'Missing lockfile' }
+            git add -- package-lock.json
+            if ($LASTEXITCODE) { throw 'Could not stage the manifest' }
+            Pop-Location
+          }
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git commit -m "Pin the Angular, Electron and Windows integration test dependency trees"
+          if ($LASTEXITCODE) { throw 'Lockfile commit failed' }
+          git push origin HEAD:main

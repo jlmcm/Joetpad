@@ -1,19 +1,55 @@
-# Joetpad
+<p align="center">
+  <img src="src/Joetpad.UI/public/joetpad.svg" width="76" height="76" alt="">
+</p>
+<h1 align="center">Joetpad</h1>
+<p align="center">Take notes, paste screenshots, and edit code in one Windows app.</p>
+<p align="center">
+  <a href="https://github.com/jlmcm/Joetpad/releases/latest/download/Joetpad-Setup.exe"><img src="docs/download-windows.svg" width="274" alt="Download Joetpad for Windows"></a>
+</p>
+<p align="center">
+  <a href="https://github.com/jlmcm/Joetpad/releases/latest">Release notes</a> ·
+  <a href="https://github.com/jlmcm/Joetpad/releases/latest/download/Joetpad-Setup.exe.sha256">SHA-256 checksum</a> ·
+  <a href="https://github.com/jlmcm/Joetpad/archive/refs/heads/main.zip">Source code</a>
+</p>
 
-A Windows desktop editor for plain text and Markdown, built with Angular, Electron and an ASP.NET Core REST API.
+## Install Joetpad
 
-## Use the editor
+Download [Joetpad-Setup.exe](https://github.com/jlmcm/Joetpad/releases/latest/download/Joetpad-Setup.exe) and run it on 64-bit Windows. Setup includes the .NET runtime. It can add a desktop shortcut and optionally copy the Visual Studio solution to a new **Joetpad** folder on your desktop.
 
-- Choose the gear or press **Ctrl+,** to change the theme, font, spell check, word wrap, startup preferences and status bar.
+This installer is unsigned. Windows may show an unknown publisher warning. The release includes a SHA-256 checksum for verifying the download.
 
-- Tabs open in an editable formatted view. Click the code button on the far right of the toolbar or press **Ctrl+Shift+M** to see the Markdown source. Click the pencil to return. Choose **View → Plain text** for literal text editing.
-- Paste a screenshot with **Ctrl+V**, drop a picture into the document, or use **Ctrl+Shift+I**. Pasting a picture switches to formatted editing automatically. Hover over the image and drag the bottom-right handle. Double-click the handle to reset the width.
-- Save with **Ctrl+S**. Joetpad embeds inserted pictures and their widths in Markdown using HTML image tags with data URLs. This keeps the document in one file. Other viewers may block embedded images.
-- Use **Ctrl+F** to find, **Ctrl+H** to replace, **Ctrl+G** to go to a line and **F5** to insert the time and date.
+![Joetpad editing a formatted note with a syntax-highlighted code snippet](https://github.com/jlmcm/Joetpad/releases/latest/download/Joetpad.png)
 
-Joetpad keeps a local recovery session. Save documents to their own files for long-term storage. Rich editing can normalize Markdown syntax. The editor does not fetch remote images.
+## Write a note
 
-## Build on Windows x64
+New tabs open in the formatted editor. Type directly into the page, add headings and lists, or paste a screenshot with **Ctrl+V**. Drag the picture’s bottom-right corner to resize it. Double-click the handle to restore the original width. Save as Markdown to keep the picture and its dimensions in one file.
+
+The gear opens **Settings**. Pick Light, Dark, or System, preview a font, switch spell check and word wrap on or off, or choose whether open tabs return at startup.
+
+## Work with code
+
+1. Click **{ }** on the toolbar or press **Ctrl+Alt+C**. You can also select existing text first.
+2. Paste the code. The dropdown shows the detected language, or Plain text when the syntax is unclear. Pick a language yourself to override it.
+3. Click **Copy** to copy just the code. Press **Shift+Enter** to keep writing below the snippet.
+
+Use **Save As** and type a filename such as `Program.cs`, `server.js`, or `hello.py`. A note containing a single snippet exports the code without Markdown fences. Mixed notes retain their surrounding Markdown. Source files and `.txt` files open as literal text.
+
+**View → Line numbers** toggles the gutter for text files, code files, and Markdown source. It stays hidden in formatted notes. Automatic detection samples the first 8,192 characters. Syntax coloring is limited to 200,000 characters per file or snippet.
+
+| Shortcut | Action |
+| --- | --- |
+| Ctrl+N / Ctrl+O | New tab / open a file |
+| Ctrl+S / Ctrl+Shift+S | Save / Save As |
+| Ctrl+Shift+M | Show Markdown source or return to formatted editing |
+| Ctrl+Shift+I | Insert a picture |
+| Ctrl+F / Ctrl+H / Ctrl+G | Find / replace / go to line |
+| Ctrl+, | Open Settings |
+
+Joetpad keeps recovery data locally. Save documents to their own files for long-term storage. Formatted editing can normalize Markdown syntax. Embedded images may be blocked by other viewers. Joetpad does not load remote images.
+
+## For developers
+
+### Build on Windows x64
 
 Install the .NET 10 SDK, Node.js 22.19 or a compatible newer LTS release, and npm. Run these commands from the repository root in PowerShell. Close a running copy of Joetpad before rebuilding.
 
@@ -24,9 +60,9 @@ Install the .NET 10 SDK, Node.js 22.19 or a compatible newer LTS release, and np
 
 Double-click **Install.cmd** to copy the solution and app to your Windows desktop and create a shortcut. It builds first if necessary and leaves an existing project or shortcut untouched.
 
-The first build downloads packages. Keep the executable together with the other files in the App folder. The packaged app needs the ASP.NET Core 10 runtime on the target PC.
+The first build downloads packages. Keep the executable together with the other files in the App folder. This developer build uses the installed ASP.NET Core 10 runtime. The downloadable Windows installer bundles its own runtime.
 
-## Develop in Visual Studio
+### Develop in Visual Studio
 
 Open **Joetpad.sln** in Visual Studio 2026. Select **Joetpad.Api** as the startup project to debug the C# API and open Swagger. You can also run the API from the command line.
 
@@ -37,11 +73,12 @@ dotnet run --project src/Joetpad.Api
 The development API listens at [127.0.0.1:5284](http://127.0.0.1:5284/swagger) and uses separate recovery data. Run the following in a second terminal for the browser UI. Native file dialogs and clipboard integration require the desktop build.
 
 ```powershell
-npm.cmd --prefix src/Joetpad.UI install
-npm.cmd --prefix src/Joetpad.UI start
+Set-Location src/Joetpad.UI
+npm.cmd ci
+npm.cmd start
 ```
 
-## Project structure
+### Project structure
 
 | Project | Responsibility |
 | --- | --- |
@@ -54,10 +91,16 @@ npm.cmd --prefix src/Joetpad.UI start
 
 The packaged desktop starts its own API on a loopback port. **View → Swagger API** opens its API explorer. Changes from Swagger affect the active session. GET and PUT on `/api/workspace` read or replace a session with a revision check. `/api/documents` lists tabs, and `/api/documents/{id}` supports GET, PUT and DELETE.
 
-## Tests
+### Tests
 
 ```powershell
 dotnet run --project tests/Joetpad.Tests
-npm.cmd --prefix src/Joetpad.UI test
-npm.cmd --prefix src/Joetpad.Desktop test
+Push-Location src/Joetpad.UI
+npm.cmd test
+Pop-Location
+Push-Location src/Joetpad.Desktop
+npm.cmd test
+Pop-Location
 ```
+
+The [Windows workflow](https://github.com/jlmcm/Joetpad/actions/workflows/windows.yml) builds the projects, runs the automated tests, compiles the installer with Inno Setup, and tests the installed app on a disposable Windows runner. The desktop copy of the solution is a snapshot. To contribute or keep your checkout synced, clone the repository with Git.

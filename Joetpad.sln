@@ -20,8 +20,10 @@ Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "Solution Items", "Solution 
 		Build.ps1 = Build.ps1
 		Directory.Build.props = Directory.Build.props
 		README.md = README.md
+		docs\download-windows.svg = docs\download-windows.svg
 		tests\windows\editor.cjs = tests\windows\editor.cjs
 		tests\windows\package.json = tests\windows\package.json
+		tests\windows\package-lock.json = tests\windows\package-lock.json
 		.github\workflows\windows.yml = .github\workflows\windows.yml
 	EndProjectSection
 EndProject
@@ -36,6 +38,7 @@ Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "Joetpad.Desktop", "Joetpad.
 		src\Joetpad.Desktop\joetpad.ico = src\Joetpad.Desktop\joetpad.ico
 		src\Joetpad.Desktop\main.cjs = src\Joetpad.Desktop\main.cjs
 		src\Joetpad.Desktop\package.json = src\Joetpad.Desktop\package.json
+		src\Joetpad.Desktop\package-lock.json = src\Joetpad.Desktop\package-lock.json
 		src\Joetpad.Desktop\preload.cjs = src\Joetpad.Desktop\preload.cjs
 	EndProjectSection
 EndProject
@@ -43,6 +46,7 @@ Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "Joetpad.UI", "Joetpad.UI", 
 	ProjectSection(SolutionItems) = preProject
 		src\Joetpad.UI\angular.json = src\Joetpad.UI\angular.json
 		src\Joetpad.UI\package.json = src\Joetpad.UI\package.json
+		src\Joetpad.UI\package-lock.json = src\Joetpad.UI\package-lock.json
 		src\Joetpad.UI\proxy.conf.json = src\Joetpad.UI\proxy.conf.json
 		src\Joetpad.UI\tsconfig.app.json = src\Joetpad.UI\tsconfig.app.json
 		src\Joetpad.UI\tsconfig.json = src\Joetpad.UI\tsconfig.json

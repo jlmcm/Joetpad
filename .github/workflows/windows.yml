@@ -2,7 +2,6 @@ name: Windows
 on:
   push:
     branches: [main]
-    paths-ignore: ['.github/workflows/lockfiles.yml']
   workflow_dispatch:
 permissions:
   contents: read
@@ -24,19 +23,15 @@ jobs:
       - name: Build desktop application
         shell: pwsh
         run: ./Build.ps1
-      - name: Report dependency audit
+      - name: Check runtime dependencies
         shell: pwsh
-        working-directory: src/Joetpad.UI
         run: |
-          $full = npm audit --json | ConvertFrom-Json
-          $runtime = npm audit --omit=dev --json | ConvertFrom-Json
-          foreach ($item in $full.vulnerabilities.PSObject.Properties.Value) {
-            $scope = if ($runtime.vulnerabilities.PSObject.Properties.Name -contains $item.name) { 'runtime' } else { 'tooling' }
-            $fix = $item.fixAvailable | ConvertTo-Json -Compress
-            Write-Host "Audit $scope $($item.severity) $($item.name) $($item.range) fix=$fix"
+          foreach ($folder in @('src/Joetpad.UI','src/Joetpad.Desktop')) {
+            Push-Location $folder
+            npm audit --omit=dev --audit-level=high
+            if ($LASTEXITCODE) { throw "Check the dependency report in $folder" }
+            Pop-Location
           }
-          if ($runtime.error -or $full.error) { throw 'Registry audit unavailable' }
-          exit 0
       - name: Check API and storage
         run: dotnet run --project tests/Joetpad.Tests -c Release
       - name: Check editor
@@ -58,7 +53,7 @@ jobs:
           $desktop = [Environment]::GetFolderPath('Desktop')
           if (!(Test-Path "$desktop\Joetpad\Joetpad.sln")) { throw 'Solution was not installed.' }
           Set-Location tests/windows
-          npm install
+          npm ci
           if ($LASTEXITCODE) { throw 'Test dependency restore failed.' }
           npm test
       - name: Archive verified installer
@@ -69,6 +64,7 @@ jobs:
           path: |
             artifacts/Joetpad-Setup.exe
             artifacts/Joetpad-Setup.exe.sha256
+            artifacts/Joetpad.png
           if-no-files-found: error
 
   release:
@@ -87,4 +83,4 @@ jobs:
         shell: pwsh
         run: |
           $version = "1.0.$env:GITHUB_RUN_NUMBER"
-          gh release create "v$version" Joetpad-Setup.exe Joetpad-Setup.exe.sha256 --repo $env:GITHUB_REPOSITORY --target $env:GITHUB_SHA --title "Joetpad $version for Windows" --notes "Download Joetpad-Setup.exe for 64-bit Windows. Includes the .NET runtime. This build is unsigned." --latest
+          gh release create "v$version" Joetpad-Setup.exe Joetpad-Setup.exe.sha256 Joetpad.png --repo $env:GITHUB_REPOSITORY --target $env:GITHUB_SHA --title "Joetpad $version for Windows" --notes "Download [Joetpad-Setup.exe](https://github.com/jlmcm/Joetpad/releases/download/v$version/Joetpad-Setup.exe) for 64-bit Windows. It includes the .NET runtime and an optional Visual Studio project. This build is unsigned." --latest

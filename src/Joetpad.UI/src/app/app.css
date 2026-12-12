@@ -14,3 +14,4 @@ main jp-editor{min-width:0;flex:1}
 .empty-folder h2{font-size:19px;font-weight:600;color:var(--ink);max-width:100%;overflow-wrap:anywhere;margin:0}
 .empty-folder p{margin:0}
 @media print{main{overflow:visible}}
+main.standalone jp-folder-tree{display:none!important}

@@ -1,3 +1,4 @@
+:host([hidden]){display:none!important}
 :host{width:clamp(186px,21vw,310px);flex:none;min-height:0;display:flex;flex-direction:column;background:var(--bar);border-right:1px solid var(--border)}
 header{display:flex;align-items:center;gap:6px;padding:9px 10px 6px 17px}
 strong{font-size:13px;font-weight:600;flex:1}

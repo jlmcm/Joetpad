@@ -56,7 +56,10 @@ async function checkFolders(app,page,root) {
   await raw.getByText('// edited',{exact:false}).first().waitFor();
   await page.screenshot({path:join(process.env.GITHUB_WORKSPACE,'artifacts','Folders.png'),animations:'disabled',caret:'hide'});
   await main('File.cs').click();
+  await top.getByRole('tab',{name:'File.cs',selected:true,exact:true}).waitFor();
+  await tree.waitFor({state:'hidden'});
   assert.equal(await tree.count(),0);
+  await nested.waitFor({state:'detached'});
   assert.equal(await nested.count(),0);
   assert.match(await raw.innerText(),/class Message/);
   await main('Folder1').click();
@@ -74,13 +77,16 @@ async function checkFolders(app,page,root) {
 
   await child('Program.cs').dragTo(main('File.cs'));
   await main('Program.cs').waitFor();
+  await tree.waitFor({state:'hidden'});
   assert.equal(await tree.count(),0);
   assert.match(await raw.innerText(),/edited/);
   assert.equal(await fs.readFile(file,'utf8'),original);
   await raw.focus();
   await page.keyboard.press('Control+z');
+  await raw.getByText('// edited',{exact:false}).first().waitFor({state:'hidden'});
   assert.doesNotMatch(await raw.innerText(),/edited/);
   await page.keyboard.press('Control+y');
+  await raw.getByText('// edited',{exact:false}).first().waitFor();
   assert.match(await raw.innerText(),/edited/);
   await page.keyboard.press('Control+s');
   await page.getByText('Saved Program.cs',{exact:true}).waitFor();
@@ -103,8 +109,10 @@ async function checkFolders(app,page,root) {
   await page.locator('.empty-folder').waitFor();
   await entry('README.md').click();
   await child('README.md').waitFor();
-  for (const name of ['Folder1','Folder2','File.txt','File.cs','Program.cs'])
+  for (const name of ['Folder1','Folder2','File.txt','File.cs','Program.cs']) {
     await top.getByTitle('Close '+name,{exact:true}).click();
+    await main(name).waitFor({state:'detached'});
+  }
   await main('Untitled').waitFor();
   console.log('PASS restored folder layout, empty folders and independent main tab lifecycle');
 }

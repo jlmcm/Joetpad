@@ -1,7 +1,7 @@
 @if (workspace.ready()) {
   <jp-tabs (openFolder)="run('folder')" (closeTab)="run('close:'+$event)"/>
   <jp-toolbar [class.nested]="workspace.childTabs().length > 0" [format]="editor()?.formatting() || initial" (action)="run($event)"/>
-  <main (pointerdown)="ui.menu.set('')">
+  <main [class.standalone]="!workspace.activeFolder()" (pointerdown)="ui.menu.set('')">
     @for (folder of workspace.folders();track folder.id) {
       <jp-folder-tree [folder]="folder" [hidden]="folder.id !== workspace.activeMainId()"/>
     }

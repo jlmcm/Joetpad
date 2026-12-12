@@ -25,7 +25,7 @@ function decode(file, bytes) {
   const lineEnding = markdown.includes('\r\n') ? 'CRLF' : markdown.includes('\r') ? 'CR' : 'LF';
   return {
     id:crypto.randomUUID(),name:path.basename(file),path:file,dirty:false,fingerprint:fingerprint(bytes),
-    markdown:markdown.replace(/\r\n?/g,'\n'), mode:/\.md(?:own|arkdown)?$/i.test(file)?'write':'plain',
+    markdown:markdown.replace(/\r\n?/g,'\n'), mode:'write',
     encoding,lineEnding,
   };
 }

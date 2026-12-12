@@ -16,6 +16,7 @@ Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Joetpad.Application", "src\
 EndProject
 Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "Solution Items", "Solution Items", "{663EDB19-77A8-573C-8FE8-79AF12045CD7}"
 	ProjectSection(SolutionItems) = preProject
+		Install.cmd = Install.cmd
 		Build.ps1 = Build.ps1
 		Directory.Build.props = Directory.Build.props
 		README.md = README.md
@@ -27,6 +28,8 @@ Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "Joetpad.Desktop", "Joetpad.
 		src\Joetpad.Desktop\documents.cjs = src\Joetpad.Desktop\documents.cjs
 		src\Joetpad.Desktop\file-codec.cjs = src\Joetpad.Desktop\file-codec.cjs
 		src\Joetpad.Desktop\file-codec.test.cjs = src\Joetpad.Desktop\file-codec.test.cjs
+		src\Joetpad.Desktop\image-clipboard.cjs = src\Joetpad.Desktop\image-clipboard.cjs
+		src\Joetpad.Desktop\image-clipboard.test.cjs = src\Joetpad.Desktop\image-clipboard.test.cjs
 		src\Joetpad.Desktop\joetpad.ico = src\Joetpad.Desktop\joetpad.ico
 		src\Joetpad.Desktop\main.cjs = src\Joetpad.Desktop\main.cjs
 		src\Joetpad.Desktop\package.json = src\Joetpad.Desktop\package.json
@@ -85,6 +88,7 @@ Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "workspace", "workspace", "{
 	ProjectSection(SolutionItems) = preProject
 		src\Joetpad.UI\src\app\workspace\desktop.ts = src\Joetpad.UI\src\app\workspace\desktop.ts
 		src\Joetpad.UI\src\app\workspace\document.ts = src\Joetpad.UI\src\app\workspace\document.ts
+		src\Joetpad.UI\src\app\workspace\settings.css = src\Joetpad.UI\src\app\workspace\settings.css
 		src\Joetpad.UI\src\app\workspace\settings.html = src\Joetpad.UI\src\app\workspace\settings.html
 		src\Joetpad.UI\src\app\workspace\settings.ts = src\Joetpad.UI\src\app\workspace\settings.ts
 		src\Joetpad.UI\src\app\workspace\tab-strip.css = src\Joetpad.UI\src\app\workspace\tab-strip.css
@@ -97,6 +101,7 @@ Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "workspace", "workspace", "{
 EndProject
 Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "tools", "tools", "{5C00CB59-5A03-5430-AF71-0EA32CB187E7}"
 	ProjectSection(SolutionItems) = preProject
+		tools\Install-Desktop.ps1 = tools\Install-Desktop.ps1
 		tools\New-Icon.ps1 = tools\New-Icon.ps1
 		tools\Package.ps1 = tools\Package.ps1
 	EndProjectSection

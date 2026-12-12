@@ -11,11 +11,6 @@
   @if(workspace.recoveryError()) {<aside role="alert">{{workspace.recoveryError()}}</aside>}
   @if(ui.prefs().status) {
     <footer>
-      <div class="modes">
-        <button title="Formatted Markdown" [class.on]="workspace.current().mode==='write'" (click)="run('write')"><jp-icon name="write"/>Write</button>
-        <button title="Markdown source (Ctrl+Shift+M)" [class.on]="workspace.current().mode==='source'" (click)="run('source')"><jp-icon name="code"/>Markdown</button>
-        <button [class.on]="workspace.current().mode==='plain'" (click)="run('plain')">Text</button>
-      </div>
       @if(editor()?.stats(); as stats) {
         <button title="Go to line" (click)="run('goto')">Ln {{stats.line}}, Col {{stats.column}}</button>
         <span>{{stats.words}} {{stats.words===1?'word':'words'}}</span>
@@ -30,7 +25,7 @@
       </div>
     </footer>
   }
-  @if(ui.panel()==='settings') {<jp-settings/>}
+  @if(ui.panel()==='settings') {<jp-settings (back)="dismiss()"/>}
   @if(ui.panel()==='find') {
     <section class="popup find" aria-label="Find and replace">
       <div><button title="Show replacement" (click)="replacing.set(!replacing())"><jp-icon [name]="replacing()?'up':'down'"/></button>

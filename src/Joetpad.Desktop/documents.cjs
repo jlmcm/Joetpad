@@ -72,9 +72,13 @@ class Documents {
       }
     }
     if (saveAs || !file || !this.#known.has(file)) {
-      const text = note.mode==='plain';
+      const embedded = /<img src="data:image\//i.test(note.markdown);
+      const text = (note.mode==='plain' || /\.(txt|log)$/i.test(file || '')) && !embedded;
+      const convert = embedded && file && !/\.(md|markdown|mdown)$/i.test(file);
       const target = await dialog.showSaveDialog(this.window,{
-        defaultPath: this.#known.has(file) ? file : path.basename(note.name) + (text?'.txt':'.md'),
+        defaultPath: this.#known.has(file)
+          ? (convert ? path.join(path.dirname(file),path.parse(file).name+'.md') : file)
+          : path.basename(note.name) + (text?'.txt':'.md'),
         filters:text?[plain,markdown,any]:[markdown,plain,any], properties:['showOverwriteConfirmation'],
       });
       if (target.canceled || !target.filePath) return null;

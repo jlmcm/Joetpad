@@ -1,6 +1,6 @@
 import MarkdownIt from 'markdown-it';
 import { MarkdownParser, MarkdownSerializer, defaultMarkdownParser, defaultMarkdownSerializer, schema as common } from 'prosemirror-markdown';
-import { Schema, Node as DocNode } from 'prosemirror-model';
+import { Schema, Slice, Fragment, Node as DocNode } from 'prosemirror-model';
 import { tableNodes } from 'prosemirror-tables';
 
 export const raster = /^data:image\/(?:png|jpeg|webp|gif);base64,[a-z0-9+/]+=*$/i;
@@ -49,6 +49,7 @@ tokenizer.core.ruler.after('inline', 'cell_paragraphs', state => {
 });
 export const parser = new MarkdownParser(schema, tokenizer, {
   ...defaultMarkdownParser.tokens,
+  softbreak: {node:'hard_break'},
   s: {mark: 'strike'}, table: {block: 'table'}, tr: {block:'table_row'},
   th: {block: 'table_header'}, td: {block:'table_cell'}, thead: {ignore:true}, tbody: {ignore:true},
   local_picture: {node: 'image', getAttrs: token => ({
@@ -59,6 +60,23 @@ export const parser = new MarkdownParser(schema, tokenizer, {
 export function imageTag(src: string, width: number, alt = 'Image') {
   if (!raster.test(src)) throw new Error('Choose a PNG, JPEG, GIF or WebP image.');
   return '<img src="' + src + '" width="' + limitWidth(width) + '" alt="' + tokenizer.utils.escapeHtml(alt) + '">';
+}
+
+// Use a unique text marker so headings, list syntax and multi-byte text do not
+// shift the insertion point. Parse the surrounding markup only once.
+export function prepareImagePaste(source: string, start: number, end: number) {
+  const marker = 'JP' + crypto.randomUUID().replaceAll('-', '');
+  const doc = parser.parse(source.slice(0,start) + marker + source.slice(end));
+  let from = -1;
+  doc.descendants((node, pos) => {
+    if (node.isText && node.text?.includes(marker)) from = pos + node.text.indexOf(marker);
+  });
+  if (from < 0 || !doc.resolve(from).parent.type.contentMatch.matchType(schema.nodes['image'])) {
+    throw new Error('Move the cursor outside a code block or link destination to insert a picture.');
+  }
+  const before = doc.replace(from, from + marker.length, new Slice(
+    start === end ? Fragment.empty : Fragment.from(schema.text(source.slice(start,end))),0,0));
+  return {doc:before, from, to:from + end - start};
 }
 
 function tableLines(node: DocNode) {

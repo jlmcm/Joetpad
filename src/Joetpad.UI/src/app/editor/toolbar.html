@@ -23,6 +23,13 @@
   <button title="Save (Ctrl+S)" (click)="execute('save')"><jp-icon name="save"/></button>
   <button title="Find (Ctrl+F)" (click)="execute('find')"><jp-icon name="find"/></button>
   <button title="Settings" (click)="execute('settings')"><jp-icon name="settings"/></button>
+  <i></i>
+  <button class="mode-toggle" [class.on]="workspace.current().mode!=='write'"
+          [attr.aria-pressed]="workspace.current().mode!=='write'"
+          [title]="workspace.current().mode==='write' ? 'Show Markdown source (Ctrl+Shift+M)' : 'Return to formatted editing (Ctrl+Shift+M)'"
+          (click)="execute('toggle')">
+    <jp-icon [name]="workspace.current().mode==='write' ? 'code' : 'write'"/>
+  </button>
 </div>
 @if (ui.menu()) {
   <div class="overlay" (pointerdown)="ui.menu.set('')"></div>

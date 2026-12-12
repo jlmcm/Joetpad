@@ -1,7 +1,7 @@
 :host,nav,.tools,.right{display:flex;align-items:center;gap:2px}
 :host{height:47px;padding:0 12px;justify-content:space-between;border-bottom:1px solid var(--border);background:var(--surface)}
 nav button{min-width:40px;padding:0 10px}i{height:17px;width:1px;background:var(--border);margin:0 6px}
-.styles{justify-content:space-between;width:106px;padding:0 8px;font-size:13px;--icon:12px}
+.mode-toggle{color:var(--muted);--icon:17px}.image{color:var(--accent)}.mode-toggle.on{color:var(--accent)}.styles{justify-content:space-between;width:106px;padding:0 8px;font-size:13px;--icon:12px}
 .popup{position:fixed;left:10px;top:84px;width:258px;padding:5px;z-index:8}
 .popup.Edit{left:55px}.popup.View{left:100px}.popup.styles{left:max(125px,calc(50% - 185px));width:185px}
 .popup.grid{left:min(calc(50% + 140px),calc(100vw - 232px));width:210px}.popup.recent{width:min(580px,90vw)}
@@ -9,4 +9,4 @@ nav button{min-width:40px;padding:0 10px}i{height:17px;width:1px;background:var(
 .tick{width:18px;--icon:14px}.name{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 small{margin-left:auto;color:var(--muted);font-size:12px}hr{border:0;border-top:1px solid var(--border);margin:5px}
 @media(max-width:950px){button{width:28px}nav button{padding:0 6px}.tools{gap:0}i{margin:0 3px}.tools .quote,.tools .code{display:none}}
-@media(max-width:790px){.tools .strike,.tools button:nth-child(-n+2),.tools i:first-of-type,.right button:first-child{display:none}.styles{width:90px;padding:0 3px}}
+@media(max-width:790px){.tools .strike,.tools .numbers,.tools button:nth-child(-n+2),.tools i:first-of-type,.right button[title^="Save"]{display:none}.styles{width:90px;padding:0 3px}}

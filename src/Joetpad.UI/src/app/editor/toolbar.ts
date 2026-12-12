@@ -40,7 +40,8 @@ export class Toolbar {
     const name = this.ui.menu();
     if (name==='recent') return this.ui.recent().length
       ? this.ui.recent().map(path => ['recent:'+path, path]) : [['empty','No recent files']];
-    return this.menus[name] ?? [];
+    const items = this.menus[name] ?? [];
+    return this.ui.prefs().recentFiles ? items : items.filter(item => item[0] !== 'recent');
   }
   checked(action: string) {
     return action === this.workspace.current().mode ||

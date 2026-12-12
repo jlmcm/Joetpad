@@ -7,6 +7,7 @@ export interface DesktopBridge {
   save(note: Note, saveAs: boolean): Promise<Note | null>;
   recent(): Promise<string[]>;
   command(action: string): void;
+  copyImage(png: Uint8Array): Promise<void>;
   confirmClose(name: string): Promise<'save' | 'discard' | 'cancel'>;
   onAction(callback: (action: string) => void): void;
   image(): Promise<string | null>;

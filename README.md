@@ -4,8 +4,10 @@ A Windows desktop editor for plain text and Markdown, built with Angular, Electr
 
 ## Use the editor
 
-- Switch between **Write**, **Markdown** and **Text** using the status bar. Choose Markdown or Text to edit the exact source.
-- Paste a screenshot with **Ctrl+V**, drop a picture into the document, or use **Ctrl+Shift+I**. In Write mode, hover over the image and drag the bottom-right handle. Double-click the handle to reset the width.
+- Choose the gear or press **Ctrl+,** to change the theme, font, spell check, word wrap, startup preferences and status bar.
+
+- Tabs open in an editable formatted view. Click the code button on the far right of the toolbar or press **Ctrl+Shift+M** to see the Markdown source. Click the pencil to return. Choose **View → Plain text** for literal text editing.
+- Paste a screenshot with **Ctrl+V**, drop a picture into the document, or use **Ctrl+Shift+I**. Pasting a picture switches to formatted editing automatically. Hover over the image and drag the bottom-right handle. Double-click the handle to reset the width.
 - Save with **Ctrl+S**. Joetpad embeds inserted pictures and their widths in Markdown using HTML image tags with data URLs. This keeps the document in one file. Other viewers may block embedded images.
 - Use **Ctrl+F** to find, **Ctrl+H** to replace, **Ctrl+G** to go to a line and **F5** to insert the time and date.
 
@@ -19,6 +21,8 @@ Install the .NET 10 SDK, Node.js 22.19 or a compatible newer LTS release, and np
 .\Build.ps1
 .\App\Joetpad.exe
 ```
+
+Double-click **Install.cmd** to copy the solution and app to your Windows desktop and create a shortcut. It builds first if necessary and leaves an existing project or shortcut untouched.
 
 The first build downloads packages. Keep the executable together with the other files in the App folder. The packaged app needs the ASP.NET Core 10 runtime on the target PC.
 

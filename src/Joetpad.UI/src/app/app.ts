@@ -53,9 +53,12 @@ export class App {
       this.dismiss();
       return;
     }
-    if (this.ui.panel() === 'settings') return;
+    if (this.ui.panel() === 'settings') {
+      if (e.altKey && e.key === 'ArrowLeft') this.dismiss();
+      return;
+    }
     const key = (e.altKey?'alt+':'')+(e.shiftKey?'shift+':'')+e.key.toLowerCase();
-    let action = e.ctrlKey ? keys[key] : ({F5:'time',F3:'forward',F2:'source'} as Record<string,string>)[e.key];
+    let action = e.ctrlKey ? keys[key] : ({F5:'time',F3:'forward',F2:'toggle'} as Record<string,string>)[e.key];
     if (e.ctrlKey && this.workspace.current().mode==='source' && !this.ui.panel()) {
       action ??= ({b:'strong',i:'em','shift+x':'strike'} as Record<string,string>)[key];
     }

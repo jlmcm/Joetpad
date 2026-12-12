@@ -22,14 +22,20 @@ export class WorkspaceService {
   private loaded = false;
   private saving = false;
 
+  private forEditing(note: Note): Note {
+    return {...note, mode: this.ui.prefs().formatting || note.markdown.includes('<img src="data:image/') ? 'write' : 'plain'};
+  }
+
   async load() {
     try {
       const state = await this.api.load();
       this.revision = state.revision;
       if (state.documents.length && state.activeId) {
-        this.tabs.set(state.documents);
+        // Source view is a temporary inspection mode, never the launch default.
+        this.tabs.set(state.documents.map(note => this.forEditing(note)));
         this.activeId.set(state.activeId);
       }
+      if (!state.documents.length) this.tabs.update(tabs => tabs.map(note => this.forEditing(note)));
       this.loaded = true;
       await this.refreshRecent();
     } catch {
@@ -84,7 +90,7 @@ export class WorkspaceService {
   create() {
     let i = 1;
     while (this.tabs().some(t => t.name === (i === 1 ? 'Untitled' : 'Untitled ' + i))) i++;
-    this.add(blank(i === 1 ? 'Untitled' : 'Untitled ' + i));
+    this.add(this.forEditing(blank(i === 1 ? 'Untitled' : 'Untitled ' + i)));
   }
   private add(note: Note) {
     this.tabs.update(items => [...items, note]);
@@ -92,11 +98,12 @@ export class WorkspaceService {
   }
   async open(path?: string) {
     const files = await this.desktop.open(path);
-    for (const file of files) {
+    for (const opened of files) {
+      const file = this.forEditing(opened);
       const existing = this.tabs().find(tab => tab.path?.toLowerCase() === file.path?.toLowerCase());
       if (existing) this.activate(existing.id);
-      else if (this.tabs().length === 1 && !this.current().path && !this.current().dirty && !this.current().markdown) {
-        this.tabs.set([file]);
+      else if (this.ui.prefs().opening === 'reuse' && !this.current().path && !this.current().dirty && !this.current().markdown) {
+        this.tabs.update(tabs => tabs.map(t => t.id === this.activeId() ? file : t));
         this.activate(file.id);
       } else this.add(file);
     }
@@ -106,7 +113,10 @@ export class WorkspaceService {
     if (this.saving) return false;
     this.saving = true;
     try {
-      const saved = await this.desktop.save(original, saveAs);
+      const hasImage = /<img src="data:image\//i.test(original.markdown);
+      const needsMarkdown = hasImage && !!original.path && !/\.(md|markdown|mdown)$/i.test(original.path);
+      if (needsMarkdown) this.ui.toast('Save as Markdown to keep the image. Your text file will stay unchanged.');
+      const saved = await this.desktop.save(original, saveAs || needsMarkdown);
       if (!saved) return false;
       const newest = this.tabs().find(tab => tab.id === original.id);
       const changed = newest?.markdown !== original.markdown;
@@ -125,7 +135,7 @@ export class WorkspaceService {
     }
     const index = this.tabs().findIndex(tab => tab.id === id);
     const remaining = this.tabs().filter(tab => tab.id !== id);
-    if (!remaining.length) remaining.push(blank());
+    if (!remaining.length) remaining.push(this.forEditing(blank()));
     this.tabs.set(remaining);
     if (this.activeId() === id) this.activeId.set(remaining[Math.min(index, remaining.length - 1)].id);
     this.schedule();

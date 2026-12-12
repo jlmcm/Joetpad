@@ -1,8 +1,7 @@
 :host{display:flex;flex-direction:column;height:100%;user-select:none}
 main{min-height:0;flex:1}footer,footer div,.find div{display:flex;align-items:center}
 footer{gap:12px;height:39px;flex:none;font-size:12px;padding:0 13px;border-top:1px solid var(--border);background:var(--bar);color:var(--muted);font-variant-numeric:tabular-nums}
-footer button{height:26px;padding:0 6px;--icon:14px}.space{flex:1}.modes{gap:3px;padding-right:12px;border-right:1px solid var(--border)}.modes button{padding:0 9px}
-.modes .on{font-weight:600}.zoom{gap:0}.find{top:102px;right:18px;padding:7px}.find div{gap:3px}.find div+div{margin:6px 0 0 34px}.find input{flex:1;min-width:210px}
+footer button{height:26px;padding:0 6px;--icon:14px}.space{flex:1}.zoom{gap:0}.find{top:102px;right:18px;padding:7px}.find div{gap:3px}.find div+div{margin:6px 0 0 34px}.find input{flex:1;min-width:210px}
 .find small{color:var(--muted);margin:0 5px}.prompt{padding:20px;width:360px}.prompt input{width:100%;margin:14px 0}.primary{float:right}
 aside{padding:6px 20px;background:#ffedba;color:#644008}.toast{position:fixed;bottom:58px;left:50%;transform:translateX(-50%);background:var(--ink);color:var(--surface);z-index:99;padding:10px 16px;max-width:85%;border-radius:8px}
 @media(max-width:870px){footer{gap:5px}.count{display:none}}

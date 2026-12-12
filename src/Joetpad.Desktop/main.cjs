@@ -1,13 +1,14 @@
-const {app,BrowserWindow,Menu,clipboard,dialog,ipcMain,nativeImage,shell} = require('electron');
+const {app,BrowserWindow,Menu,clipboard,ClipboardItem,dialog,ipcMain,shell} = require('electron');
 const path = require('node:path');
 const fs = require('node:fs');
 const {startApi} = require('./api-process.cjs');
+const {copyPng} = require('./image-clipboard.cjs');
 const {Documents} = require('./documents.cjs');
 
 app.setName('Joetpad');
 app.setAppUserModelId('Joetpad.Editor');
 let win, api, docs, quitting=false;
-const colors = dark => ({color:dark?'#151a1f':'#e8eef0',symbolColor:dark?'#e3e9eb':'#202d34',height:44});
+const colors = dark => ({color:dark?'#151b26':'#e8eff9',symbolColor:dark?'#e7edf7':'#1c2636',height:44});
 if (!app.requestSingleInstanceLock()) app.quit();
 else {
   app.on('second-instance',()=>{ if (win?.isMinimized()) win.restore(); win?.focus(); });
@@ -27,7 +28,7 @@ async function start() {
   const base=await api.ready;
   win=new BrowserWindow({
     title:'Joetpad',width:1140,height:790,minWidth:710,minHeight:480,
-    show:false,backgroundColor:dark?'#1e2226':'#ffffff',icon:path.join(__dirname,'joetpad.ico'),
+    show:false,backgroundColor:dark?'#1e2128':'#ffffff',icon:path.join(__dirname,'joetpad.ico'),
     titleBarStyle:'hidden',titleBarOverlay:colors(dark),
     webPreferences:{preload:path.join(__dirname,'preload.cjs'),nodeIntegration:false,
       contextIsolation:true,sandbox:true,spellcheck:true,webSecurity:true},
@@ -54,6 +55,7 @@ async function start() {
     return fn(...args);
   });
   handle('open',file=>docs.open(file));
+  handle('copy-image', png => copyPng(png,{clipboard,ClipboardItem}));
   handle('image',()=>docs.image());
   handle('recent',()=>docs.recent());
   handle('save',(note,saveAs)=>docs.save(note,saveAs));
@@ -70,11 +72,21 @@ async function start() {
     else if (action==='print') web.print({printBackground:true});
     else if (action==='quit') { quitting=true; win.close(); }
     else if (action==='dark'||action==='light') win.setTitleBarOverlay(colors(action==='dark'));
+    else if (action==='settings-dark'||action==='settings-light') {
+      const darkSettings = action==='settings-dark';
+      win.setTitleBarOverlay({...colors(darkSettings),color:darkSettings?'#202020':'#f3f3f3'});
+    } else if (action==='spelling-on'||action==='spelling-off') {
+      web.session.setSpellCheckerEnabled(action==='spelling-on');
+    }
     else if (action.startsWith('preferences:') && action.length<4096) {
-      fs.writeFile(settings,action.slice(12),()=>{});
-    } else if (/^copy-image:data:image\/(png|jpeg|gif|webp);base64,/i.test(action)) {
-      const image=nativeImage.createFromDataURL(action.slice(11));
-      if (!image.isEmpty()) clipboard.writeImage(image);
+      const next = action.slice('preferences:'.length);
+      if (next !== preferences) {
+        try {
+          JSON.parse(next);
+          fs.writeFileSync(settings,next);
+          preferences = next;
+        } catch (error) { console.error('Could not save preferences', error.message); }
+      }
     } else if (/^link:https?:\/\//i.test(action) || /^link:mailto:/i.test(action)) {
       void shell.openExternal(action.slice(5));
     } else if (action==='swagger') {

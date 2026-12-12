@@ -1,7 +1,7 @@
 import { computed, effect, Injectable, signal } from '@angular/core';
 
 const defaults = {
-  theme: 'system', font: 'Segoe UI', size: 17, zoom: 100, wrap: true, spell: true,
+  theme: 'system', font: 'Segoe UI', style: 'Regular', formatting: true, opening:'tab', recentFiles:true, size: 17, zoom: 100, wrap: true, spell: true,
   status: true, center: true, restore: true, direction: 'auto',
 };
 type Preferences = typeof defaults;
@@ -25,8 +25,11 @@ export class UiService {
       const root = document.documentElement;
       root.classList.toggle('dark', this.dark());
       root.style.setProperty('--font', p.font);
+      root.style.setProperty('--weight', p.style.includes('Bold') ? '700' : '400');
+      root.style.setProperty('--posture', p.style.includes('Italic') ? 'italic' : 'normal');
+      window.joetpad?.command(p.spell ? 'spelling-on' : 'spelling-off');
       root.style.setProperty('--size', p.size * p.zoom / 100 + 'px');
-      window.joetpad?.command(this.dark() ? 'dark' : 'light');
+      window.joetpad?.command((this.panel() === 'settings' ? 'settings-' : '') + (this.dark() ? 'dark' : 'light'));
       window.joetpad?.command('preferences:' + JSON.stringify(p));
       localStorage.setItem('preferences', JSON.stringify(p));
     });

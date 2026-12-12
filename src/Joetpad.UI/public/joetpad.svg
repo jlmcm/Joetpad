@@ -1,6 +1,5 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
-<defs><linearGradient id="j" x2=".7" y2="1"><stop stop-color="#11a797"/><stop offset="1" stop-color="#006f70"/></linearGradient></defs>
-<rect x="5" y="3" width="53" height="58" rx="13" fill="url(#j)"/>
-<path fill="#baf8e8" d="M12 18h3v28h-3zM23 14h24v6H23z"/>
-<path fill="#fff" d="M36 23h8v14a12 12 0 0 1-24 0h8a4 4 0 0 0 8 0z"/>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" role="img" aria-label="Joetpad">
+  <path fill="#0783ee" d="M53 9H108V24H96V82C96 133 26 133 19 88L24 85L29 86L33 83L38 85C44 109 74 103 74 81V24H53Z"/>
+  <path fill="#ffc646" d="M19 88L27.7 67L38 85L33 84L29 87L24 86Z"/>
+  <path fill="#414047" d="M24.4 75L27.7 67L31.6 74Q29 76 24.4 75"/>
 </svg>

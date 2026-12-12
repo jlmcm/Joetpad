@@ -1,14 +1,13 @@
 import { AfterViewInit, ChangeDetectionStrategy, Component, ElementRef, OnDestroy, effect, inject, input, signal, untracked, viewChild } from '@angular/core';
 import { EditorView } from 'prosemirror-view';
 import { EditorState, NodeSelection, TextSelection } from 'prosemirror-state';
-import { EditorState as State } from 'prosemirror-state';
 import { undoDepth, redoDepth } from 'prosemirror-history';
 import { Note, Mode } from '../workspace/document';
 import { WorkspaceService } from '../workspace/workspace-service';
 import { UiService } from '../workspace/ui-service';
 import { editorPlugins, commands, currentStyle } from './commands';
 import { ImageView } from './image-view';
-import { imageTag, linkAllowed, parser, raster, schema, serializer } from './markdown';
+import { prepareImagePaste, linkAllowed, parser, raster, schema, serializer } from './markdown';
 import { matches, richMatches } from './search';
 
 @Component({
@@ -27,7 +26,7 @@ export class Editor implements AfterViewInit, OnDestroy {
   readonly stats = signal({line: 1, column: 1, words: 0, characters: 0, selected: 0});
   readonly formatting = signal({style:'Paragraph', active:[] as string[], undo:false, redo:false});
   private cachedText = '';
-  private lastState?: State;
+  private lastState?: EditorState;
   private get writing() { return this.note().mode === 'write'; }
 
   constructor() {
@@ -55,7 +54,7 @@ export class Editor implements AfterViewInit, OnDestroy {
         const view = this.view!;
         const next = view.state.apply(tr);
         view.updateState(next);
-        if (next.doc !== this.lastState?.doc) {
+        if (tr.docChanged && next.doc !== this.lastState?.doc) {
           this.rendered = serializer.serialize(next.doc);
           this.changed(this.rendered);
         }
@@ -97,7 +96,10 @@ export class Editor implements AfterViewInit, OnDestroy {
       this.area.setSelectionRange(0,0);
     }
     this.position();
-    if (changedMode || this.workspace.activeId() === note.id) queueMicrotask(() => this.focus());
+    if (this.workspace.activeId() === note.id) {
+      queueMicrotask(() => this.focus());
+      if (changedMode) requestAnimationFrame(() => this.focus());
+    }
   }
 
   private changed(markdown: string) {
@@ -105,6 +107,7 @@ export class Editor implements AfterViewInit, OnDestroy {
   }
   inputText() { this.changed(this.area.value); this.position(); }
   focus() {
+    if (this.view?.isDestroyed || this.workspace.activeId() !== this.note().id) return;
     if (this.writing) this.view?.focus();
     else this.area.focus();
   }
@@ -206,9 +209,26 @@ export class Editor implements AfterViewInit, OnDestroy {
     const src = selection.node.attrs['src'];
     if (!raster.test(src)) return false;
     event.preventDefault();
-    window.joetpad.command('copy-image:' + src);
-    if (cut) view.dispatch(view.state.tr.deleteSelection());
+    const state = view.state;
+    void this.writePicture(src).then(() => {
+      // Never delete anything on a failed cut or if the user moved on during the copy.
+      if (cut && !view.isDestroyed && view.state === state) view.dispatch(state.tr.deleteSelection());
+    }).catch(() => this.ui.toast('Could not copy the picture. Please try again.'));
     return true;
+  }
+
+  private async writePicture(src: string) {
+    // Windows clipboard images use PNG. Normalize the other supported formats here.
+    const image = new Image();
+    image.src = src;
+    await image.decode();
+    const canvas = document.createElement('canvas');
+    canvas.width = image.naturalWidth;
+    canvas.height = image.naturalHeight;
+    canvas.getContext('2d')!.drawImage(image,0,0);
+    const png = await new Promise<Blob>((resolve,reject) =>
+      canvas.toBlob(blob => blob ? resolve(blob) : reject(new Error('PNG encoding failed.')), 'image/png'));
+    await window.joetpad!.copyImage(new Uint8Array(await png.arrayBuffer()));
   }
   onPaste(event: ClipboardEvent) {
     const data = event.clipboardData;
@@ -217,6 +237,16 @@ export class Editor implements AfterViewInit, OnDestroy {
     if (files.length) {
       event.preventDefault();
       void this.addFiles(files);
+      return true;
+    }
+    const plain = data.getData('text/plain').trim();
+    const html = data.getData('text/html').trim();
+    // A few clipboard producers only supply an inline image in HTML or a data URL.
+    const inline = /^(?:<!--StartFragment-->\s*)?<img\b[^>]*?\bsrc=["'](data:image\/[^"']+)["'][^>]*>\s*(?:<!--EndFragment-->)?$/i.exec(html);
+    const embedded = inline?.[1] ?? plain;
+    if (raster.test(embedded)) {
+      event.preventDefault();
+      void this.addImage(embedded).catch(error => this.ui.error(error));
       return true;
     }
     if (this.writing && data.getData('text/plain') && !data.getData('text/html')) {
@@ -266,13 +296,31 @@ export class Editor implements AfterViewInit, OnDestroy {
     image.src = src;
     await image.decode();
     const width = Math.max(24, Math.min(image.naturalWidth, 640));
+    const view = this.view!;
     if (!this.writing) {
-      this.insert(imageTag(src,width,alt));
-      return;
+      // Translate the textarea selection to a rich-text position before changing modes.
+      // The replacement transaction is undoable, including a replaced selection.
+      const area = this.area;
+      const paste = prepareImagePaste(area.value, area.selectionStart, area.selectionEnd);
+      const state = EditorState.create({doc: paste.doc, plugins: editorPlugins()});
+      view.updateState(state);
+      this.lastState = state;
+      const picture = schema.nodes['image'].create({src,width,alt});
+      const tr = state.tr.replaceWith(paste.from, paste.to, picture);
+      tr.setSelection(TextSelection.create(tr.doc, paste.from + picture.nodeSize));
+      view.updateState(state.apply(tr));
+      this.rendered = serializer.serialize(view.state.doc);
+      this.workspace.update({mode:'write', markdown:this.rendered, dirty:true}, this.note().id);
+      requestAnimationFrame(() => {
+        if (!view.isDestroyed && this.workspace.activeId() === this.note().id) {
+          view.focus();
+          view.dispatch(view.state.tr.scrollIntoView());
+        }
+      });
+    } else {
+      view.focus();
+      view.dispatch(view.state.tr.replaceSelectionWith(schema.nodes['image'].create({src,width,alt})).scrollIntoView());
     }
-    const v = this.view!;
-    v.focus();
-    v.dispatch(v.state.tr.replaceSelectionWith(schema.nodes['image'].create({src,width,alt})).scrollIntoView());
   }
   goTo(line: number) {
     const index = Math.max(0, Math.floor(line)-1);

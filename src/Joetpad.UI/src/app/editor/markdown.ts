@@ -1,3 +1,4 @@
+import { detectLanguage } from './syntax.ts';
 import MarkdownIt from 'markdown-it';
 import { MarkdownParser, MarkdownSerializer, defaultMarkdownParser, defaultMarkdownSerializer, schema as common } from 'prosemirror-markdown';
 import { Schema, Slice, Fragment, Node as DocNode } from 'prosemirror-model';
@@ -92,6 +93,11 @@ function tableLines(node: DocNode) {
 
 export const serializer: MarkdownSerializer = new MarkdownSerializer({
   ...defaultMarkdownSerializer.nodes,
+  code_block(state, node, parent, index) {
+    const detected = node.attrs['params'] ? 'plaintext' : detectLanguage(node.textContent);
+    const block = detected === 'plaintext' ? node : node.type.create({params:detected},node.content);
+    defaultMarkdownSerializer.nodes['code_block'](state,block,parent,index);
+  },
   image(state, node, parent, index) {
     const {src, width, alt} = node.attrs;
     if (width && raster.test(src)) state.write(imageTag(src, width, alt || 'Image'));
@@ -109,4 +115,24 @@ export function newTable() {
     n['table_row'].create(null, [1,2,3].map(index => n[kind].create(null,
       n['paragraph'].create(null,kind === 'table_header' ? schema.text('Column ' + index) : null)))));
   return n['table'].create(null, rows);
+}
+
+// A source-file export should contain the code exactly as typed. Mixed notes
+// retain their Markdown so that saving never silently drops surrounding prose.
+export function codeForFile(markdown: string, mode: string) {
+  if (mode === 'plain' || !markdown) return markdown;
+  const doc = parser.parse(markdown);
+  const blocks: DocNode[] = [];
+  doc.forEach(node => blocks.push(node));
+  const meaningful = blocks.filter(node => node.type.name !== 'paragraph' || node.content.size);
+  if (meaningful.length === 1 && meaningful[0].type.name === 'code_block')
+    return meaningful[0].textContent;
+  if (mode === 'write' && blocks.every(node => node.type.name === 'paragraph')) {
+    let literal = true;
+    doc.descendants(node => {
+      if (node.marks.length || node.type.name === 'image') literal = false;
+    });
+    if (literal) return blocks.map(node => node.textBetween(0,node.content.size,'','\n')).join('\n');
+  }
+  return markdown;
 }

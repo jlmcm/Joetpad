@@ -22,6 +22,7 @@ export class Settings {
     ['formatting','format','Formatting','Open documents in the formatted editor'],
   ] as const;
   readonly viewChoices = [
+    ['lineNumbers','numbersMargin','Line numbers','Only in text and code files or Markdown source view'],
     ['center','center','Center writing area','Keep lines at a comfortable reading width'],
     ['status','status','Status bar','Show the cursor position, word count and zoom controls'],
   ] as const;
@@ -29,7 +30,7 @@ export class Settings {
   setSize(value: string) {
     this.ui.set({size: Math.max(10, Math.min(60, Math.round(Number(value)) || 17))});
   }
-  toggle(key: 'wrap'|'formatting'|'center'|'status'|'spell'|'recentFiles') {
+  toggle(key: 'lineNumbers'|'wrap'|'formatting'|'center'|'status'|'spell'|'recentFiles') {
     this.ui.set({[key]: !this.ui.prefs()[key]});
   }
   encoding(value: string) { this.workspace.update({encoding:value as Encoding, dirty:true}); }

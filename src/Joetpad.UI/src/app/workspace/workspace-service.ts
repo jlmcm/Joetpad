@@ -1,4 +1,5 @@
 import { Injectable, computed, inject, signal } from '@angular/core';
+import { fileLanguage } from '../editor/syntax';
 import { blank, Note } from './document';
 import { WorkspaceApi } from './workspace-api';
 import { Desktop } from './desktop';
@@ -23,6 +24,8 @@ export class WorkspaceService {
   private saving = false;
 
   private forEditing(note: Note): Note {
+    if (fileLanguage(note.path) && !(note.dirty && note.mode === 'write' && note.markdown.includes('<img src="data:image/')))
+      return {...note,mode:'plain'};
     return {...note, mode: this.ui.prefs().formatting || note.markdown.includes('<img src="data:image/') ? 'write' : 'plain'};
   }
 
@@ -114,13 +117,13 @@ export class WorkspaceService {
     this.saving = true;
     try {
       const hasImage = /<img src="data:image\//i.test(original.markdown);
-      const needsMarkdown = hasImage && !!original.path && !/\.(md|markdown|mdown)$/i.test(original.path);
+      const needsMarkdown = hasImage && original.mode !== 'plain' && !!original.path && !/\.(md|markdown|mdown)$/i.test(original.path);
       if (needsMarkdown) this.ui.toast('Save as Markdown to keep the image. Your text file will stay unchanged.');
       const saved = await this.desktop.save(original, saveAs || needsMarkdown);
       if (!saved) return false;
       const newest = this.tabs().find(tab => tab.id === original.id);
       const changed = newest?.markdown !== original.markdown;
-      this.update({...saved, markdown: newest?.markdown ?? saved.markdown, dirty: changed}, original.id);
+      this.update({...saved, markdown: changed && newest ? newest.markdown : saved.markdown, dirty: changed}, original.id);
       this.ui.toast('Saved ' + saved.name);
       await this.refreshRecent();
       return !changed;

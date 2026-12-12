@@ -1,3 +1,4 @@
+@import "./app/editor/snippet.css";
 @import "prosemirror-view/style/prosemirror.css";
 :root{color-scheme:light;--surface:#fff;--chrome:#e8eff9;--bar:#f8faff;--border:#dfe5ef;--ink:#1c2636;--muted:#58677e;--accent:#0067c0;--tint:#deefff;--hover:#eef3fa;--font:"Segoe UI";--size:17px}
 :root.dark{color-scheme:dark;--surface:#1e2128;--chrome:#151b26;--bar:#1c222f;--border:#353c4a;--ink:#e7edf7;--muted:#a7b5c9;--accent:#74bfff;--tint:#173f69;--hover:#2e3748}
@@ -12,9 +13,9 @@ input:not([type=checkbox]),select{padding:5px 8px;height:33px;border-radius:5px;
 .popup header{display:flex;justify-content:space-between;align-items:center;font-size:18px;font-weight:600}
 .prompt{top:50%;left:50%;transform:translate(-50%,-50%)}.primary,.primary:hover{background:#0067c0;color:white;padding:0 20px}
 jp-editor,.viewport{display:block;width:100%;height:100%;user-select:text;cursor:text}.viewport{overflow:auto;scrollbar-color:var(--border) transparent}
-.viewport>div{min-height:100%;height:100%;margin:auto;max-width:950px}.viewport.full>div,.full textarea{max-width:none}
-.viewport textarea,.ProseMirror{display:block;outline:0;width:100%;margin:0 auto;border:0;background:transparent;padding:clamp(26px,5vh,58px) clamp(24px,5vw,66px) 35vh;min-height:100%;line-height:1.7;color:var(--ink);caret-color:var(--accent);tab-size:4;user-select:text}
-.viewport textarea{height:100%;padding-bottom:32px;resize:none;line-height:1.6;font-size:var(--size);font-family:Consolas,monospace}
+.viewport>div{min-height:100%;height:100%;margin:auto;max-width:950px}.viewport.full>div{max-width:none}
+.ProseMirror{display:block;outline:0;width:100%;margin:0 auto;border:0;background:transparent;padding:clamp(26px,5vh,58px) clamp(24px,5vw,66px) 35vh;min-height:100%;line-height:1.7;color:var(--ink);caret-color:var(--accent);tab-size:4;user-select:text}
+
 .ProseMirror{font-family:var(--font),sans-serif;font-size:var(--size);font-weight:var(--weight);font-style:var(--posture);overflow-wrap:anywhere}
 .ProseMirror.empty p:first-child:before{content:"Start writing or paste an image…";float:left;height:0;color:var(--muted);opacity:.7;pointer-events:none}
 .ProseMirror p{margin:0 0 .7em}.ProseMirror h1,.ProseMirror h2,.ProseMirror h3,.ProseMirror h4,.ProseMirror h5,.ProseMirror h6{line-height:1.3;letter-spacing:-.025em;margin:1.15em 0 .48em;font-weight:650}
@@ -37,3 +38,13 @@ jp-editor,.viewport{display:block;width:100%;height:100%;user-select:text;cursor
   jp-toolbar,jp-tabs,footer,.toast,.overlay,.popup,.resize,jp-editor[hidden],.viewport>div[hidden],.ProseMirror.empty p:first-child:before{display:none!important}
   .picture,table,blockquote{break-inside:avoid}.picture{outline:none!important}
 }
+
+.source-editor .cm-editor{height:100%;background:var(--surface);color:var(--ink);font-size:var(--size)}
+.source-editor .cm-editor.cm-focused{outline:none}
+.source-editor .cm-editor .cm-scroller{font-family:Consolas,monospace;line-height:1.6;overflow:auto;scrollbar-color:var(--border) transparent}
+.source-editor .cm-editor .cm-content{padding:16px 0 35vh;caret-color:var(--accent)}
+.source-editor .cm-editor .cm-line{padding:0 16px}
+.source-editor .cm-editor .cm-gutters{background:var(--bar);border-color:var(--border);color:var(--muted);font-variant-numeric:tabular-nums}
+.source-editor .cm-editor .cm-lineNumbers .cm-gutterElement{min-width:3.5em;padding:0 12px}
+.source-editor .cm-editor .cm-placeholder{color:var(--muted)}
+@media print{.source-editor .cm-gutters{display:none}.source-editor .cm-editor,.source-editor .cm-editor .cm-scroller{height:auto;overflow:visible}}

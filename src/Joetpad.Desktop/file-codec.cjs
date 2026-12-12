@@ -1,6 +1,15 @@
 const crypto = require('node:crypto');
 const path = require('node:path');
 
+const languages = require('node:fs').existsSync(path.join(__dirname,'languages.json'))
+  ? require('./languages.json') : require('../Joetpad.UI/src/app/editor/languages.json');
+const extensions = new Set(Object.entries(languages).flatMap(([name, values]) => [name, ...values.slice(1)]));
+const isSourceFile = file => extensions.has(path.extname(file).slice(1).toLowerCase());
+function forSave(file, note, codeText) {
+  if (!isSourceFile(file)) return note;
+  return {...note,mode:'plain',markdown:typeof codeText === 'string' ? codeText : note.markdown};
+}
+
 const fingerprint = bytes => crypto.createHash('sha256').update(bytes).digest('hex');
 const cp1252 = '€\u0081‚ƒ„…†‡ˆ‰Š‹Œ\u008DŽ\u008F\u0090‘’“”•–—˜™š›œ\u009DžŸ';
 function decode(file, bytes) {
@@ -25,7 +34,7 @@ function decode(file, bytes) {
   const lineEnding = markdown.includes('\r\n') ? 'CRLF' : markdown.includes('\r') ? 'CR' : 'LF';
   return {
     id:crypto.randomUUID(),name:path.basename(file),path:file,dirty:false,fingerprint:fingerprint(bytes),
-    markdown:markdown.replace(/\r\n?/g,'\n'), mode:'write',
+    markdown:markdown.replace(/\r\n?/g,'\n'), mode:isSourceFile(file) ? 'plain' : 'write',
     encoding,lineEnding,
   };
 }
@@ -45,4 +54,4 @@ function encode({markdown, encoding, lineEnding}) {
   }
   return Buffer.from((encoding==='UTF-8 BOM'?'\ufeff':'')+text,'utf8');
 }
-module.exports = {encode,decode,fingerprint};
+module.exports = {encode,decode,fingerprint,forSave,isSourceFile};

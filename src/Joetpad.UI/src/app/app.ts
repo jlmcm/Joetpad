@@ -11,7 +11,7 @@ const keys: Record<string,string> = {
   n:'new', t:'new', o:'open', s:'save', 'shift+s':'saveAs', 'alt+s':'saveAll', p:'print',
   w:'close', f:'find', h:'replace', g:'goto', k:'link', 'shift+i':'image', ',':'settings',
   '=':'in', '+':'in', 'shift++':'in', '-':'out', '0':'reset', tab:'next', 'shift+tab':'previous',
-  'shift+m':'toggle', 'shift+v':'plainPaste',
+  'alt+c':'snippet', 'shift+m':'toggle', 'shift+v':'plainPaste',
 };
 
 @Component({
@@ -107,7 +107,7 @@ export class App {
         case 'goto': this.line.set(String(e?.stats().line || 1)); this.show('goto'); break;
         case 'link': case 'settings': this.show(action); break;
         case 'in': case 'out': case 'reset': this.ui.zoom(action==='in'?10:action==='out'?-10:0); break;
-        case 'wrap': case 'spell': case 'status': case 'center': this.ui.set({[action]: !this.ui.prefs()[action]}); break;
+        case 'lineNumbers': case 'wrap': case 'spell': case 'status': case 'center': this.ui.set({[action]: !this.ui.prefs()[action]}); break;
         case 'source': case 'plain': case 'write': ws.update({mode:action}); break;
         case 'toggle': ws.update({mode:ws.current().mode==='write'?'source':'write'}); break;
         case 'print': case 'plainPaste': case 'swagger': window.joetpad?.command(action); break;

@@ -9,6 +9,8 @@ const paths: Record<string,string> = {
   redo:'M20 10H10a6 6 0 1 0 0 12h3m7-12-5-5m5 5-5 5',
   strong:'M6 3h7a4.5 4.5 0 1 1 0 9H6zm0 9h8a4.5 4.5 0 1 1 0 9H6z',
   em:'M10 4h9M5 20h9M15 4 9 20', strike:'M17 6c-2-4-12-4-12 1 0 2 2 3 4 4m5 2c7 2 4 9-3 8-3 0-5-1-6-3M2 12h20',
+  snippet:'M9 4H7Q5 4 5 7v2q0 3-3 3 3 0 3 3v2q0 3 2 3h2M15 4h2q2 0 2 3v2q0 3 3 3-3 0-3 3v2q0 3-2 3h-2',
+  numbersMargin:'M3 4h2v5m-2 6q2-3 3 0l-3 4h3M10 6h11M10 12h11M10 18h11',
   code:'m7 7-5 5 5 5m10-10 5 5-5 5M14 4l-4 16',
   bullets:'M9 6h12M9 12h12M9 18h12M3 6h1M3 12h1M3 18h1',
   numbers:'M10 6h11M10 12h11M10 18h11M3 5l2-1v5m-2 5c1-2 4-1 3 1l-3 4h4',

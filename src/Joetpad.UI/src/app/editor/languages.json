@@ -1,0 +1,22 @@
+{
+  "plaintext": ["Plain text (.txt)", "txt", "text", "log"],
+  "bash": ["Bash", "sh", "zsh", "shell"],
+  "c": ["C", "h"],
+  "cpp": ["C++", "c++", "cc", "hpp", "cxx", "hxx"],
+  "csharp": ["C#", "c#", "cs", "csx"],
+  "css": ["CSS", "scss", "less"],
+  "go": ["Go", "golang"],
+  "html": ["HTML", "htm", "razor", "cshtml"],
+  "java": ["Java"],
+  "javascript": ["JavaScript", "js", "jsx", "mjs", "cjs"],
+  "json": ["JSON", "jsonc"],
+  "php": ["PHP"],
+  "powershell": ["PowerShell", "ps1", "psm1", "psd1", "pwsh"],
+  "python": ["Python", "py", "pyw", "pyi"],
+  "ruby": ["Ruby", "rb"],
+  "rust": ["Rust", "rs"],
+  "sql": ["SQL", "tsql", "mysql", "pgsql"],
+  "typescript": ["TypeScript", "ts", "tsx", "mts", "cts"],
+  "xml": ["XML", "xaml", "svg", "csproj", "config", "props"],
+  "yaml": ["YAML", "yml"]
+}

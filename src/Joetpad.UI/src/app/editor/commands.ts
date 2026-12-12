@@ -5,6 +5,7 @@ import { keymap } from 'prosemirror-keymap';
 import { inputRules, textblockTypeInputRule, wrappingInputRule, undoInputRule } from 'prosemirror-inputrules';
 import { liftListItem, sinkListItem, splitListItem, wrapInList } from 'prosemirror-schema-list';
 import { tableEditing, addRowAfter, addColumnAfter, deleteRow, deleteColumn, deleteTable, goToNextCell } from 'prosemirror-tables';
+import { insertSnippet, snippetColors } from './snippet';
 import { schema, newTable } from './markdown';
 
 const n = schema.nodes;
@@ -25,7 +26,7 @@ const toggleList = (name: string): Command => (state, dispatch) =>
 export const commands: Record<string, Command> = {
   undo, redo, strong: toggleMark(marks['strong']), em: toggleMark(marks['em']),
   code: toggleMark(marks['code']), strike: toggleMark(marks['strike']),
-  paragraph: setBlockType(n['paragraph']), pre: setBlockType(n['code_block']),
+  paragraph: setBlockType(n['paragraph']), snippet: insertSnippet, pre: insertSnippet,
   quote: (state, dispatch) => (inside(state,'blockquote') ? lift : wrapIn(n['blockquote']))(state,dispatch),
   bullets: toggleList('bullet_list'), numbers: toggleList('ordered_list'),
   addRow: addRowAfter, addColumn: addColumnAfter, deleteRow, deleteColumn, deleteTable,
@@ -52,7 +53,7 @@ export function editorPlugins(): Plugin[] {
       wrappingInputRule(/^\s*([-+*])\s$/, n['bullet_list'], {tight:true}),
       wrappingInputRule(/^(\d+)\.\s$/, n['ordered_list'], m => ({order:+m[1],tight:true})),
     ]}),
-    history(),
+    history(), snippetColors(),
     keymap({
       'Mod-z': undo, 'Mod-y': redo, 'Mod-Shift-z': redo, 'Mod-b':commands['strong'],
       'Mod-i':commands['em'], 'Mod-Shift-x': commands['strike'], 'Mod-`':commands['code'],
@@ -76,6 +77,7 @@ export function currentStyle(state: EditorState) {
   if (inside(state,'blockquote')) active.push('quote');
   if (inside(state,'table')) active.push('table');
   const block = $from.parent;
+  if (block.type.name === 'code_block') active.push('snippet');
   const style = block.type.name === 'heading' ? 'Heading ' + block.attrs['level']
     : block.type.name === 'code_block' ? 'Code block' : 'Paragraph';
   return {active, style};

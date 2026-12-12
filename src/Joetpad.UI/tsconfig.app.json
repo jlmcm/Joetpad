@@ -1,1 +1,1 @@
-{"extends":"./tsconfig.json","compilerOptions":{"outDir":".build","rootDir":"src"},"files":["src/main.ts"],"include":["src/**/*.d.ts"]}
+{"extends":"./tsconfig.json","compilerOptions":{"outDir":".build","rootDir":"src","resolveJsonModule":true,"rewriteRelativeImportExtensions":true},"files":["src/main.ts"],"include":["src/**/*.d.ts"]}

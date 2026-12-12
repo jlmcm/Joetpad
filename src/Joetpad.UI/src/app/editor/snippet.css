@@ -1,0 +1,24 @@
+.ProseMirror .snippet{margin:1em 0;border:1px solid var(--border);border-radius:8px;background:var(--bar);font-weight:400;font-style:normal;overflow:hidden}
+.snippet-bar{display:flex;align-items:center;gap:5px;padding:4px 8px;background:var(--chrome);border-bottom:1px solid var(--border);cursor:default;user-select:none;font:13px "Segoe UI",sans-serif}
+.snippet-bar select{border:0;background:transparent;height:30px;min-width:125px;margin-right:auto;color:var(--accent);cursor:pointer}
+.snippet-bar option{color:var(--ink);background:var(--surface)}
+.snippet-bar button{color:var(--muted);height:28px}.snippet-bar button:hover{background:var(--surface);color:var(--ink)}
+.snippet-bar button:last-child{font-size:18px}
+.ProseMirror .snippet pre{border:0;border-radius:0;margin:0;overflow:auto;line-height:1.52}
+.ProseMirror .snippet code{display:block;padding:0;font-family:Consolas,monospace;min-height:1.52em}
+.snippet.blank code:before{content:"Type or paste code";float:left;height:0;color:var(--muted);opacity:.75;pointer-events:none}
+.hljs-keyword,.hljs-selector-tag,.hljs-literal,.hljs-name,.hljs-built_in{color:#003fc4}
+.hljs-type,.hljs-variable,.hljs-title.class_{color:#007474}
+.hljs-attr,.hljs-attribute,.hljs-property,.hljs-selector-class{color:#9d3163}
+.hljs-comment,.hljs-quote{color:#357442}
+.hljs-title,.hljs-function,.hljs-meta{color:#7030a0}
+.hljs-number,.hljs-symbol{color:#83570a}
+.hljs-string,.hljs-regexp{color:#aa3111}
+.dark :is(.hljs-keyword,.hljs-selector-tag,.hljs-literal,.hljs-name,.hljs-built_in){color:#76beff}
+.dark :is(.hljs-type,.hljs-variable,.hljs-title.class_){color:#58d3c0}
+.dark :is(.hljs-attr,.hljs-attribute,.hljs-property,.hljs-selector-class){color:#a5dafa}
+.dark :is(.hljs-comment,.hljs-quote){color:#92bc75}
+.dark :is(.hljs-title,.hljs-function,.hljs-meta){color:#e5d699}
+.dark :is(.hljs-number,.hljs-symbol){color:#b5cea8}
+.dark :is(.hljs-string,.hljs-regexp){color:#f0a880}
+@media print{.snippet-bar{display:none}.snippet,.ProseMirror .snippet pre{overflow:visible;white-space:pre-wrap}.snippet span{color:inherit!important}}

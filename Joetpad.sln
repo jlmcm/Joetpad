@@ -67,6 +67,13 @@ Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "app", "app", "{CCA765A9-0CB
 EndProject
 Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "editor", "editor", "{57BE337C-4F02-5758-9773-43232DE07A7D}"
 	ProjectSection(SolutionItems) = preProject
+		src\Joetpad.UI\src\app\editor\languages.json = src\Joetpad.UI\src\app\editor\languages.json
+		src\Joetpad.UI\src\app\editor\syntax.ts = src\Joetpad.UI\src\app\editor\syntax.ts
+		src\Joetpad.UI\src\app\editor\snippet.ts = src\Joetpad.UI\src\app\editor\snippet.ts
+		src\Joetpad.UI\src\app\editor\snippet-view.ts = src\Joetpad.UI\src\app\editor\snippet-view.ts
+		src\Joetpad.UI\src\app\editor\snippet.css = src\Joetpad.UI\src\app\editor\snippet.css
+		src\Joetpad.UI\src\app\editor\source-view.ts = src\Joetpad.UI\src\app\editor\source-view.ts
+		src\Joetpad.UI\src\app\editor\syntax.spec.ts = src\Joetpad.UI\src\app\editor\syntax.spec.ts
 		src\Joetpad.UI\src\app\editor\commands.ts = src\Joetpad.UI\src\app\editor\commands.ts
 		src\Joetpad.UI\src\app\editor\editor.html = src\Joetpad.UI\src\app\editor\editor.html
 		src\Joetpad.UI\src\app\editor\editor.ts = src\Joetpad.UI\src\app\editor\editor.ts

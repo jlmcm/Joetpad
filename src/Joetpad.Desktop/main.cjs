@@ -55,10 +55,14 @@ async function start() {
     return fn(...args);
   });
   handle('open',file=>docs.open(file));
+  handle('copy-text', text => {
+    if (typeof text !== 'string') throw Error('Expected plain text.');
+    return clipboard.write([new ClipboardItem({'text/plain':text})]);
+  });
   handle('copy-image', png => copyPng(png,{clipboard,ClipboardItem}));
   handle('image',()=>docs.image());
   handle('recent',()=>docs.recent());
-  handle('save',(note,saveAs)=>docs.save(note,saveAs));
+  handle('save',(note,saveAs,codeText)=>docs.save(note,saveAs,codeText));
   handle('confirm-close',async name=>{
     const result=await dialog.showMessageBox(win,{message:'Save changes to '+name+'?',
       buttons:['Save','Don’t save','Cancel'],defaultId:0,cancelId:2,type:'question'});

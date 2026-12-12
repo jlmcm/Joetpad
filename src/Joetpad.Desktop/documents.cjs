@@ -2,9 +2,10 @@ const {dialog,app} = require('electron');
 const fs = require('node:fs/promises');
 const path = require('node:path');
 const {randomUUID} = require('node:crypto');
-const {encode,decode,fingerprint} = require('./file-codec.cjs');
+const {encode,decode,fingerprint,forSave} = require('./file-codec.cjs');
 const markdown = {name:'Markdown',extensions:['md','markdown','mdown']};
 const plain = {name:'Text documents',extensions:['txt','log']};
+const code = {name:'Source code',extensions:['cs','js','py','ts','tsx','jsx','css','html','json','sql','cpp','h','c','java','go','rs','ps1','rb','php','xml','yml','sh']};
 const any = {name:'All files',extensions:['*']};
 
 class Documents {
@@ -29,7 +30,7 @@ class Documents {
   async open(file) {
     if (file && !this.#known.has(file)) throw Error('Use Open to select this file.');
     const paths = file ? [file] : (await dialog.showOpenDialog(this.window,{
-      filters:[{name:'Markdown and text',extensions:[...markdown.extensions,...plain.extensions]},any],
+      filters:[any,{name:'Markdown and text',extensions:[...markdown.extensions,...plain.extensions]},code],
       properties:['openFile','multiSelections'],
     })).filePaths;
     const tabs = [];
@@ -54,7 +55,7 @@ class Documents {
     return 'data:image/'+type+';base64,'+(await fs.readFile(file)).toString('base64');
   }
 
-  async save(note, saveAs) {
+  async save(note, saveAs, codeText) {
     let file = note.path;
     if (!saveAs && file && this.#known.has(file)) {
       const current = await fs.readFile(file).catch(error => {
@@ -79,13 +80,14 @@ class Documents {
         defaultPath: this.#known.has(file)
           ? (convert ? path.join(path.dirname(file),path.parse(file).name+'.md') : file)
           : path.basename(note.name) + (text?'.txt':'.md'),
-        filters:text?[plain,markdown,any]:[markdown,plain,any], properties:['showOverwriteConfirmation'],
+        filters:[any,markdown,plain,code], properties:['showOverwriteConfirmation'],
       });
       if (target.canceled || !target.filePath) return null;
       file=target.filePath;
     }
-    if (/\.(exe|dll|cmd|bat|vbs|scr|lnk|ps1|com|msi|url|hta|reg)$/i.test(file))
+    if (/\.(exe|dll|cmd|bat|vbs|scr|lnk|com|msi|url|hta|reg)$/i.test(file))
       throw Error('Choose a text or Markdown document name.');
+    note = forSave(file,note,codeText);
     const bytes=encode(note);
     const temp=path.join(path.dirname(file),'.joetpad-'+randomUUID()+'.tmp');
     try {

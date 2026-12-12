@@ -1,12 +1,14 @@
 import { Injectable } from '@angular/core';
+import { codeForFile } from '../editor/markdown';
 import { Note } from './document';
 
 export interface DesktopBridge {
   preferences?: string;
   open(path?: string): Promise<Note[]>;
-  save(note: Note, saveAs: boolean): Promise<Note | null>;
+  save(note: Note, saveAs: boolean, codeText?: string): Promise<Note | null>;
   recent(): Promise<string[]>;
   command(action: string): void;
+  copyText(text: string): Promise<void>;
   copyImage(png: Uint8Array): Promise<void>;
   confirmClose(name: string): Promise<'save' | 'discard' | 'cancel'>;
   onAction(callback: (action: string) => void): void;
@@ -24,7 +26,9 @@ export class Desktop {
   }
   async save(note: Note, saveAs: boolean) {
     if (!this.bridge) throw new Error('Save files in the desktop app.');
-    return this.bridge.save(note, saveAs);
+    const codeText = note.mode !== 'plain' && (saveAs || !note.path)
+      ? codeForFile(note.markdown,note.mode) : undefined;
+    return this.bridge.save(note,saveAs,codeText);
   }
   async confirmClose(name: string) {
     return this.bridge ? this.bridge.confirmClose(name) : (confirm('Discard changes?') ? 'discard' : 'cancel');

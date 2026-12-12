@@ -14,6 +14,7 @@ New-Item "$app\api\wwwroot" -ItemType Directory -Force | Out-Null
 Get-ChildItem $Runtime | Where-Object Name -NotIn 'resources','electron.exe' | Copy-Item -Destination $Destination -Recurse -Force
 Copy-Item "$Runtime\electron.exe" "$Destination\Joetpad.exe" -Force
 Copy-Item "$desktop\*.cjs","$desktop\package.json","$desktop\joetpad.ico" $app -Exclude '*.test.cjs' -Force
+Copy-Item "$PSScriptRoot\..\src\Joetpad.UI\src\app\editor\languages.json" $app -Force
 Copy-Item "$Api\*" "$app\api" -Recurse -Force -Exclude '*.pdb'
 Copy-Item "$ui\*" "$app\api\wwwroot" -Recurse -Force
 Write-Host "Ready at $Destination\Joetpad.exe"

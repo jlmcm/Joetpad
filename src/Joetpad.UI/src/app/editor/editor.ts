@@ -6,6 +6,9 @@ import { Note, Mode } from '../workspace/document';
 import { WorkspaceService } from '../workspace/workspace-service';
 import { UiService } from '../workspace/ui-service';
 import { editorPlugins, commands, currentStyle } from './commands';
+import { SourceView } from './source-view';
+import { fileLanguage } from './syntax';
+import { SnippetView } from './snippet-view';
 import { ImageView } from './image-view';
 import { prepareImagePaste, linkAllowed, parser, raster, schema, serializer } from './markdown';
 import { matches, richMatches } from './search';
@@ -18,11 +21,11 @@ export class Editor implements AfterViewInit, OnDestroy {
   readonly ui = inject(UiService);
   private readonly workspace = inject(WorkspaceService);
   private readonly rich = viewChild.required<ElementRef<HTMLDivElement>>('rich');
-  private readonly raw = viewChild.required<ElementRef<HTMLTextAreaElement>>('raw');
+  private readonly raw = viewChild.required<ElementRef<HTMLDivElement>>('raw');
   private view?: EditorView;
   private rendered = '';
   private mode?: Mode;
-  private get area() { return this.raw().nativeElement; }
+  private area!: SourceView;
   readonly stats = signal({line: 1, column: 1, words: 0, characters: 0, selected: 0});
   readonly formatting = signal({style:'Paragraph', active:[] as string[], undo:false, redo:false});
   private cachedText = '';
@@ -32,24 +35,34 @@ export class Editor implements AfterViewInit, OnDestroy {
   constructor() {
     effect(() => {
       const mode = this.note().mode;
-      const spell = this.ui.prefs().spell;
+      const {spell, wrap, direction, lineNumbers} = this.ui.prefs();
+      const language = fileLanguage(this.note().path);
       const current = this.workspace.activeId() === this.note().id;
       untracked(() => {
         if (this.view && mode !== this.mode) this.refresh();
         if (this.view) this.view.dom.spellcheck = spell;
+        if (this.area && mode !== 'write') this.area.configure({numbers:lineNumbers,wrap,spell,direction,language});
         if (current && this.view && !this.ui.panel() && !this.ui.menu() &&
             (this.mode !== mode || !this.elementHasFocus()) && document.activeElement === document.body)
           this.focus();
       });
     });
   }
-  private elementHasFocus() { return this.view?.hasFocus() || document.activeElement === this.area; }
+  private elementHasFocus() { return this.view?.hasFocus() || this.area?.focused; }
 
   ngAfterViewInit() {
+    this.area = new SourceView(this.raw().nativeElement,changed => {
+      if (!this.view || this.writing) return;
+      if (changed) this.changed(this.area.value);
+      this.position();
+    }, event => this.onPaste(event), event => this.onDrop(event));
     this.view = new EditorView(this.rich().nativeElement, {
       state: this.makeState(''),
       attributes: {role:'textbox', 'aria-label':'Document', 'aria-multiline':'true'},
-      nodeViews: {image: (node,view,getPos) => new ImageView(node,view,getPos)},
+      nodeViews: {
+        image: (node,view,getPos) => new ImageView(node,view,getPos),
+        code_block: (node,view,getPos) => new SnippetView(node,view,getPos,message => this.ui.toast(message)),
+      },
       dispatchTransaction: tr => {
         const view = this.view!;
         const next = view.state.apply(tr);
@@ -78,7 +91,7 @@ export class Editor implements AfterViewInit, OnDestroy {
     });
     this.refresh();
   }
-  ngOnDestroy() { this.view?.destroy(); }
+  ngOnDestroy() { this.view?.destroy(); this.area?.destroy(); }
   private makeState(text: string) {
     return EditorState.create({doc: parser.parse(text), plugins: editorPlugins()});
   }
@@ -105,7 +118,6 @@ export class Editor implements AfterViewInit, OnDestroy {
   private changed(markdown: string) {
     this.workspace.update({markdown, dirty:true}, this.note().id);
   }
-  inputText() { this.changed(this.area.value); this.position(); }
   focus() {
     if (this.view?.isDestroyed || this.workspace.activeId() !== this.note().id) return;
     if (this.writing) this.view?.focus();
@@ -114,7 +126,6 @@ export class Editor implements AfterViewInit, OnDestroy {
   focusBlank(event: MouseEvent) {
     if (event.target === event.currentTarget) this.focus();
   }
-  tabKey(event: Event) { event.preventDefault(); this.insert('\t'); }
 
   position() {
     const state = this.view!.state;
@@ -134,7 +145,7 @@ export class Editor implements AfterViewInit, OnDestroy {
       this.formatting.set({...currentStyle(state), undo:undoDepth(state)>0, redo:redoDepth(state)>0});
     } else {
       prefix = this.area.value.slice(0,this.area.selectionStart);
-      this.formatting.set({style:'Paragraph',active:[],undo:true,redo:true});
+      this.formatting.set({style:'Paragraph',active:[],undo:this.area.canUndo,redo:this.area.canRedo});
     }
     this.lastState = rich ? state : undefined;
     this.stats.set({line: prefix.split('\n').length, column: prefix.length - prefix.lastIndexOf('\n'),
@@ -153,7 +164,8 @@ export class Editor implements AfterViewInit, OnDestroy {
       const view = this.view!;
       const command = commands[name];
       if (command && !command(view.state,view.dispatch,view)) this.ui.toast('Select text or place the cursor in a matching block.');
-    } else if (name === 'undo' || name === 'redo') document.execCommand(name);
+    } else if (name === 'undo') this.area.undo();
+    else if (name === 'redo') this.area.redo();
     else this.formatSource(name);
   }
 
@@ -167,7 +179,7 @@ export class Editor implements AfterViewInit, OnDestroy {
       const label = text || 'text';
       this.insert(tags[name]+label+tags[name]);
       area.setSelectionRange(from+tags[name].length,from+tags[name].length+label.length);
-    } else if (name === 'pre') this.insert('\n```\n'+text+'\n```\n');
+    } else if (name === 'pre' || name === 'snippet') this.insert('\n```\n'+text+'\n```\n');
     else if (name === 'table') this.insert('\n| Column 1 | Column 2 |\n| --- | --- |\n|  |  |\n');
     else if (/^h[1-6]$/.test(name) || name in prefix) {
       const start = area.value.lastIndexOf('\n',from-1)+1;
@@ -188,7 +200,7 @@ export class Editor implements AfterViewInit, OnDestroy {
   private insert(text: string) {
     this.focus();
     if (this.writing) this.view!.dispatch(this.view!.state.tr.insertText(text).scrollIntoView());
-    else document.execCommand('insertText',false,text);
+    else this.area.insert(text);
   }
   link(url: string) {
     if (!linkAllowed(url)) throw new Error('Use an https://, http:// or mailto: link.');
@@ -233,6 +245,13 @@ export class Editor implements AfterViewInit, OnDestroy {
   onPaste(event: ClipboardEvent) {
     const data = event.clipboardData;
     if (!data) return false;
+    if (this.writing && this.view!.state.selection.$from.parent.type.spec.code) {
+      const source = data.getData('text/plain');
+      event.preventDefault();
+      if (source) this.insert(source.replace(/\r\n?/g,'\n'));
+      else this.ui.toast('Place the cursor outside the snippet to paste a picture.');
+      return true;
+    }
     const files = Array.from(data.files).filter(file => file.type.startsWith('image/'));
     if (files.length) {
       event.preventDefault();
@@ -298,7 +317,7 @@ export class Editor implements AfterViewInit, OnDestroy {
     const width = Math.max(24, Math.min(image.naturalWidth, 640));
     const view = this.view!;
     if (!this.writing) {
-      // Translate the textarea selection to a rich-text position before changing modes.
+      // Translate the source selection to a rich-text position before changing modes.
       // The replacement transaction is undoable, including a replaced selection.
       const area = this.area;
       const paste = prepareImagePaste(area.value, area.selectionStart, area.selectionEnd);
@@ -334,7 +353,6 @@ export class Editor implements AfterViewInit, OnDestroy {
       const lines = this.area.value.split('\n');
       const pos = lines.slice(0,Math.min(index,lines.length-1)).reduce((n,s) => n+s.length+1,0);
       this.area.setSelectionRange(pos,pos);
-      this.area.scrollTop = index * parseFloat(getComputedStyle(this.area).lineHeight);
     }
     this.position();
   }
@@ -356,7 +374,7 @@ export class Editor implements AfterViewInit, OnDestroy {
         v.dispatch(tr.scrollIntoView());
       } else {
         this.area.focus();
-        for (const h of changes) { this.area.setSelectionRange(h.from,h.to); this.insert(replacement); }
+        this.area.replaceMatches(changes,replacement);
       }
       return changes.length+' replaced';
     }
@@ -364,8 +382,7 @@ export class Editor implements AfterViewInit, OnDestroy {
     else {
       this.area.focus();
       this.area.setSelectionRange(hit.from,hit.to);
-      this.area.blur();
-      this.area.focus();
+
     }
     return (index+1)+' of '+hits.length;
   }

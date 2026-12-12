@@ -10,3 +10,8 @@ nav button{min-width:40px;padding:0 10px}i{height:17px;width:1px;background:var(
 small{margin-left:auto;color:var(--muted);font-size:12px}hr{border:0;border-top:1px solid var(--border);margin:5px}
 @media(max-width:950px){button{width:28px}nav button{padding:0 6px}.tools{gap:0}i{margin:0 3px}.tools .quote,.tools .code{display:none}}
 @media(max-width:790px){.tools .strike,.tools .numbers,.tools button:nth-child(-n+2),.tools i:first-of-type,.right button[title^="Save"]{display:none}.styles{width:90px;padding:0 3px}}
+
+.tools .snippet{color:var(--accent)}
+@media(max-width:1040px){.tools .code,.tools .quote{display:none}.tools button{padding-inline:5px}}
+@media(max-width:865px){.tools .strike,.tools .numbers{display:none}}
+@media(max-width:745px){.tools .table,.tools .link{display:none}}

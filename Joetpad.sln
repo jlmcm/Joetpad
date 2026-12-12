@@ -102,6 +102,8 @@ EndProject
 Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "tools", "tools", "{5C00CB59-5A03-5430-AF71-0EA32CB187E7}"
 	ProjectSection(SolutionItems) = preProject
 		tools\Install-Desktop.ps1 = tools\Install-Desktop.ps1
+		tools\Installer.ps1 = tools\Installer.ps1
+		tools\Joetpad.iss = tools\Joetpad.iss
 		tools\New-Icon.ps1 = tools\New-Icon.ps1
 		tools\Package.ps1 = tools\Package.ps1
 	EndProjectSection

@@ -26,11 +26,12 @@ jobs:
       - name: Check API and storage
         run: dotnet run --project tests/Joetpad.Tests -c Release
       - name: Check editor
-        run: npm --prefix src/Joetpad.UI test
+        working-directory: src/Joetpad.UI
+        run: npm test
       - name: Check desktop integration
-        run: npm --prefix src/Joetpad.Desktop test
+        working-directory: src/Joetpad.Desktop
+        run: npm test
       - name: Build Windows installer
-        if: startsWith(github.event.head_commit.message, 'Release ') || github.event_name == 'workflow_dispatch'
         shell: pwsh
         run: ./tools/Installer.ps1
       - name: Archive verified installer

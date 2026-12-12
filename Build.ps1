@@ -1,14 +1,22 @@
 $ErrorActionPreference = 'Stop'
 Push-Location $PSScriptRoot
 try {
-    npm.cmd --prefix src/Joetpad.UI install
-    if ($LASTEXITCODE) { throw 'Angular dependency restore failed.' }
-    npm.cmd --prefix src/Joetpad.UI run build
-    if ($LASTEXITCODE) { throw 'Angular build failed.' }
-    npm.cmd --prefix src/Joetpad.Desktop install
-    if ($LASTEXITCODE) { throw 'Electron dependency restore failed.' }
-    & ".\src\Joetpad.Desktop\node_modules\.bin\install-electron.cmd"
-    if ($LASTEXITCODE) { throw 'Electron runtime unavailable.' }
+    Push-Location 'src\Joetpad.UI'
+    try {
+        npm.cmd install
+        if ($LASTEXITCODE) { throw 'Angular dependency restore failed.' }
+        npm.cmd run build
+        if ($LASTEXITCODE) { throw 'Angular build failed.' }
+    } finally { Pop-Location }
+    Push-Location 'src\Joetpad.Desktop'
+    try {
+        npm.cmd install
+        if ($LASTEXITCODE) { throw 'Electron dependency restore failed.' }
+        if (!(Test-Path 'node_modules\electron\dist\electron.exe')) {
+            & ".\node_modules\.bin\install-electron.cmd"
+            if ($LASTEXITCODE) { throw 'Electron runtime unavailable.' }
+        }
+    } finally { Pop-Location }
     dotnet publish src/Joetpad.Api -c Release -o artifacts/api
     if ($LASTEXITCODE) { throw 'Publishing the API failed.' }
     & "$PSScriptRoot\tools\New-Icon.ps1"

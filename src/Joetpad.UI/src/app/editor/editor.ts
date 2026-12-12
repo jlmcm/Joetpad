@@ -1,0 +1,324 @@
+import { AfterViewInit, ChangeDetectionStrategy, Component, ElementRef, OnDestroy, effect, inject, input, signal, untracked, viewChild } from '@angular/core';
+import { EditorView } from 'prosemirror-view';
+import { EditorState, NodeSelection, TextSelection } from 'prosemirror-state';
+import { EditorState as State } from 'prosemirror-state';
+import { undoDepth, redoDepth } from 'prosemirror-history';
+import { Note, Mode } from '../workspace/document';
+import { WorkspaceService } from '../workspace/workspace-service';
+import { UiService } from '../workspace/ui-service';
+import { editorPlugins, commands, currentStyle } from './commands';
+import { ImageView } from './image-view';
+import { imageTag, linkAllowed, parser, raster, schema, serializer } from './markdown';
+import { matches, richMatches } from './search';
+
+@Component({
+  selector:'jp-editor', templateUrl:'./editor.html', changeDetection: ChangeDetectionStrategy.OnPush,
+})
+export class Editor implements AfterViewInit, OnDestroy {
+  readonly note = input.required<Note>();
+  readonly ui = inject(UiService);
+  private readonly workspace = inject(WorkspaceService);
+  private readonly rich = viewChild.required<ElementRef<HTMLDivElement>>('rich');
+  private readonly raw = viewChild.required<ElementRef<HTMLTextAreaElement>>('raw');
+  private view?: EditorView;
+  private rendered = '';
+  private mode?: Mode;
+  private get area() { return this.raw().nativeElement; }
+  readonly stats = signal({line: 1, column: 1, words: 0, characters: 0, selected: 0});
+  readonly formatting = signal({style:'Paragraph', active:[] as string[], undo:false, redo:false});
+  private cachedText = '';
+  private lastState?: State;
+  private get writing() { return this.note().mode === 'write'; }
+
+  constructor() {
+    effect(() => {
+      const mode = this.note().mode;
+      const spell = this.ui.prefs().spell;
+      const current = this.workspace.activeId() === this.note().id;
+      untracked(() => {
+        if (this.view && mode !== this.mode) this.refresh();
+        if (this.view) this.view.dom.spellcheck = spell;
+        if (current && this.view && !this.ui.panel() && !this.ui.menu() &&
+            (this.mode !== mode || !this.elementHasFocus()) && document.activeElement === document.body)
+          this.focus();
+      });
+    });
+  }
+  private elementHasFocus() { return this.view?.hasFocus() || document.activeElement === this.area; }
+
+  ngAfterViewInit() {
+    this.view = new EditorView(this.rich().nativeElement, {
+      state: this.makeState(''),
+      attributes: {role:'textbox', 'aria-label':'Document', 'aria-multiline':'true'},
+      nodeViews: {image: (node,view,getPos) => new ImageView(node,view,getPos)},
+      dispatchTransaction: tr => {
+        const view = this.view!;
+        const next = view.state.apply(tr);
+        view.updateState(next);
+        if (next.doc !== this.lastState?.doc) {
+          this.rendered = serializer.serialize(next.doc);
+          this.changed(this.rendered);
+        }
+        this.position();
+      },
+      handleDOMEvents: {
+        paste: (_, e) => this.onPaste(e),
+        drop: (_, e) => this.onDrop(e),
+        copy: (_,e) => this.copyImage(e,false),
+        cut: (_,e) => this.copyImage(e,true),
+        click: (_, e) => {
+          const anchor = (e.target as HTMLElement).closest('a');
+          if (anchor) {
+            e.preventDefault();
+            if (e.ctrlKey && linkAllowed(anchor.href)) window.joetpad?.command('link:' + anchor.href);
+            else this.ui.toast('Ctrl+click to open a web link');
+          }
+          return !!anchor;
+        },
+      },
+    });
+    this.refresh();
+  }
+  ngOnDestroy() { this.view?.destroy(); }
+  private makeState(text: string) {
+    return EditorState.create({doc: parser.parse(text), plugins: editorPlugins()});
+  }
+  private refresh() {
+    const note = this.note();
+    const changedMode = this.mode !== undefined;
+    this.mode = note.mode;
+    if (this.writing) {
+      if (this.rendered !== note.markdown) {
+        this.view!.updateState(this.makeState(note.markdown));
+        this.rendered = note.markdown;
+      }
+    } else if (this.area.value !== note.markdown) {
+      this.area.value = note.markdown;
+      this.area.setSelectionRange(0,0);
+    }
+    this.position();
+    if (changedMode || this.workspace.activeId() === note.id) queueMicrotask(() => this.focus());
+  }
+
+  private changed(markdown: string) {
+    this.workspace.update({markdown, dirty:true}, this.note().id);
+  }
+  inputText() { this.changed(this.area.value); this.position(); }
+  focus() {
+    if (this.writing) this.view?.focus();
+    else this.area.focus();
+  }
+  focusBlank(event: MouseEvent) {
+    if (event.target === event.currentTarget) this.focus();
+  }
+  tabKey(event: Event) { event.preventDefault(); this.insert('\t'); }
+
+  position() {
+    const state = this.view!.state;
+    const rich = this.writing;
+    const sel = state.selection;
+    const old = this.stats();
+    let prefix: string;
+    let words = old.words;
+    const recount = !rich || this.lastState?.doc !== state.doc || this.lastState === undefined;
+    if (recount) {
+      this.cachedText = rich ? state.doc.textBetween(0, state.doc.content.size, '\n','\uFFFC') : this.area.value;
+      words = this.cachedText.replace(/data:image\/[^"]+/g,'').match(/[^\s\uFFFC]+/gu)?.length ?? 0;
+    }
+    if (rich) {
+      prefix = state.doc.textBetween(0, sel.head,'\n','\uFFFC');
+      this.view!.dom.classList.toggle('empty', state.doc.childCount === 1 && state.doc.firstChild?.type.name === 'paragraph' && !state.doc.firstChild.content.size);
+      this.formatting.set({...currentStyle(state), undo:undoDepth(state)>0, redo:redoDepth(state)>0});
+    } else {
+      prefix = this.area.value.slice(0,this.area.selectionStart);
+      this.formatting.set({style:'Paragraph',active:[],undo:true,redo:true});
+    }
+    this.lastState = rich ? state : undefined;
+    this.stats.set({line: prefix.split('\n').length, column: prefix.length - prefix.lastIndexOf('\n'),
+      words, characters:this.cachedText.length,
+      selected:rich ? sel.to-sel.from : this.area.selectionEnd-this.area.selectionStart});
+  }
+
+  action(name: string) {
+    this.focus();
+    if (name === 'time') {
+      const now = new Date();
+      this.insert(now.toLocaleTimeString([], {hour:'numeric',minute:'2-digit'}) + ' ' + now.toLocaleDateString());
+    } else if (['copy','cut','paste','selectAll'].includes(name)) {
+      window.joetpad?.command(name);
+    } else if (this.writing) {
+      const view = this.view!;
+      const command = commands[name];
+      if (command && !command(view.state,view.dispatch,view)) this.ui.toast('Select text or place the cursor in a matching block.');
+    } else if (name === 'undo' || name === 'redo') document.execCommand(name);
+    else this.formatSource(name);
+  }
+
+  private formatSource(name: string) {
+    const area = this.area;
+    const from = area.selectionStart;
+    const text = this.selectedText();
+    const tags: Record<string,string> = {strong:'**',em:'*',code:'`',strike:'~~'};
+    const prefix: Record<string,string> = {quote:'> ',bullets:'- ',numbers:'1. ',paragraph:''};
+    if (tags[name]) {
+      const label = text || 'text';
+      this.insert(tags[name]+label+tags[name]);
+      area.setSelectionRange(from+tags[name].length,from+tags[name].length+label.length);
+    } else if (name === 'pre') this.insert('\n```\n'+text+'\n```\n');
+    else if (name === 'table') this.insert('\n| Column 1 | Column 2 |\n| --- | --- |\n|  |  |\n');
+    else if (/^h[1-6]$/.test(name) || name in prefix) {
+      const start = area.value.lastIndexOf('\n',from-1)+1;
+      const content = area.value.substring(start,area.selectionEnd);
+      area.setSelectionRange(start,area.selectionEnd);
+      const mark = prefix[name] ?? '#'.repeat(+name[1])+' ';
+      this.insert(content.split('\n').map(line => mark + line.replace(/^(?:#{1,6}|[-*>]|\d+\.)\s+/,'')).join('\n'));
+    } else if (name === 'clear') {
+      if (!text) area.select();
+      const doc = parser.parse(text || area.value);
+      this.insert(doc.textBetween(0,doc.content.size,'\n'));
+    }
+  }
+  selectedText() {
+    const {doc,selection:s} = this.view!.state;
+    return this.writing ? doc.textBetween(s.from,s.to,'\n') : this.area.value.slice(this.area.selectionStart,this.area.selectionEnd);
+  }
+  private insert(text: string) {
+    this.focus();
+    if (this.writing) this.view!.dispatch(this.view!.state.tr.insertText(text).scrollIntoView());
+    else document.execCommand('insertText',false,text);
+  }
+  link(url: string) {
+    if (!linkAllowed(url)) throw new Error('Use an https://, http:// or mailto: link.');
+    const label = this.selectedText() || url;
+    if (!this.writing) this.insert('['+label+']('+url+')');
+    else {
+      const v = this.view!;
+      const mark = schema.marks['link'].create({href:url});
+      v.dispatch(v.state.tr.replaceSelectionWith(schema.text(label, [mark]),false));
+      v.focus();
+    }
+  }
+
+  private copyImage(event: ClipboardEvent, cut: boolean) {
+    const view = this.view!;
+    const selection = view.state.selection;
+    if (!(selection instanceof NodeSelection) || selection.node.type.name !== 'image' || !window.joetpad) return false;
+    const src = selection.node.attrs['src'];
+    if (!raster.test(src)) return false;
+    event.preventDefault();
+    window.joetpad.command('copy-image:' + src);
+    if (cut) view.dispatch(view.state.tr.deleteSelection());
+    return true;
+  }
+  onPaste(event: ClipboardEvent) {
+    const data = event.clipboardData;
+    if (!data) return false;
+    const files = Array.from(data.files).filter(file => file.type.startsWith('image/'));
+    if (files.length) {
+      event.preventDefault();
+      void this.addFiles(files);
+      return true;
+    }
+    if (this.writing && data.getData('text/plain') && !data.getData('text/html')) {
+      const text = data.getData('text/plain');
+      if (/^(?:#{1,6} |[-*] |```|> |!\[|<img src=)|\*\*.+\*\*/m.test(text)) {
+        event.preventDefault();
+        const doc = parser.parse(text);
+        const v=this.view!;
+        v.dispatch(v.state.tr.replaceSelection(doc.slice(0,doc.content.size)).scrollIntoView());
+        return true;
+      }
+    }
+    return false;
+  }
+  onDrop(event: DragEvent) {
+    if (!event.dataTransfer?.files.length) return false;
+    event.preventDefault();
+    const files = Array.from(event.dataTransfer.files).filter(file => file.type.startsWith('image/'));
+    if (!files.length) this.ui.toast('Use Ctrl+O to open a document.');
+    else {
+      if (this.writing) {
+        const view = this.view!;
+        const target = view.posAtCoords({left:event.clientX,top:event.clientY});
+        if (target) view.dispatch(view.state.tr.setSelection(TextSelection.near(view.state.doc.resolve(target.pos))));
+      }
+      void this.addFiles(files);
+    }
+    return true;
+  }
+  async addFiles(files: File[]) {
+    try {
+      for (const file of files) {
+        if (file.size > 20*1024*1024) throw new Error('Choose an image under 20 MB.');
+        const src = await new Promise<string>((resolve,reject) => {
+          const reader = new FileReader();
+          reader.onload = () => resolve(String(reader.result));
+          reader.onerror = () => reject(new Error('Cannot read this image.'));
+          reader.readAsDataURL(file);
+        });
+        await this.addImage(src, file.name);
+      }
+    } catch (e) { this.ui.error(e); }
+  }
+  async addImage(src: string, alt='Image') {
+    if (!raster.test(src)) throw new Error('Use a PNG, JPEG, WebP or GIF image.');
+    const image = new Image();
+    image.src = src;
+    await image.decode();
+    const width = Math.max(24, Math.min(image.naturalWidth, 640));
+    if (!this.writing) {
+      this.insert(imageTag(src,width,alt));
+      return;
+    }
+    const v = this.view!;
+    v.focus();
+    v.dispatch(v.state.tr.replaceSelectionWith(schema.nodes['image'].create({src,width,alt})).scrollIntoView());
+  }
+  goTo(line: number) {
+    const index = Math.max(0, Math.floor(line)-1);
+    this.focus();
+    if (this.writing) {
+      const v=this.view!;
+      const lines: number[] = [];
+      v.state.doc.descendants((node,pos) => { if(node.isTextblock) lines.push(pos+1); });
+      v.dispatch(v.state.tr.setSelection(TextSelection.create(v.state.doc, lines[Math.min(index,lines.length-1)] ?? 1)).scrollIntoView());
+    } else {
+      const lines = this.area.value.split('\n');
+      const pos = lines.slice(0,Math.min(index,lines.length-1)).reduce((n,s) => n+s.length+1,0);
+      this.area.setSelectionRange(pos,pos);
+      this.area.scrollTop = index * parseFloat(getComputedStyle(this.area).lineHeight);
+    }
+    this.position();
+  }
+
+  find(term: string, exact: boolean, step: number, replacement?: string, all = false) {
+    const v = this.view!;
+    const hits = this.writing ? richMatches(v.state.doc,term,exact) : matches(this.area.value,term,exact);
+    if (!hits.length) return 'No results';
+    const start = this.writing ? v.state.selection.from : this.area.selectionStart;
+    let index = hits.findIndex(hit => hit.from >= start);
+    if (index < 0) index = 0;
+    if (step < 0 || (step > 0 && hits[index].from === start)) index = (index+step+hits.length)%hits.length;
+    const hit = hits[index];
+    if (replacement !== undefined) {
+      const changes = (all ? hits : [hit]).reverse();
+      if (this.writing) {
+        const tr = v.state.tr;
+        for (const h of changes) tr.insertText(replacement,h.from,h.to);
+        v.dispatch(tr.scrollIntoView());
+      } else {
+        this.area.focus();
+        for (const h of changes) { this.area.setSelectionRange(h.from,h.to); this.insert(replacement); }
+      }
+      return changes.length+' replaced';
+    }
+    if (this.writing) v.dispatch(v.state.tr.setSelection(TextSelection.create(v.state.doc,hit.from,hit.to)).scrollIntoView());
+    else {
+      this.area.focus();
+      this.area.setSelectionRange(hit.from,hit.to);
+      this.area.blur();
+      this.area.focus();
+    }
+    return (index+1)+' of '+hits.length;
+  }
+}

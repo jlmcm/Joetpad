@@ -1,0 +1,9 @@
+<div class="viewport" [class.full]="!ui.prefs().center" [class.nowrap]="!ui.prefs().wrap"
+     [attr.dir]="ui.prefs().direction" (pointerdown)="focusBlank($event)">
+  <div #rich [hidden]="note().mode !== 'write'"></div>
+  <textarea #raw [hidden]="note().mode === 'write'" [spellcheck]="ui.prefs().spell"
+    [attr.wrap]="ui.prefs().wrap ? 'soft' : 'off'" aria-label="Text editor"
+    (input)="inputText()" (select)="position()" (keyup)="position()" (click)="position()"
+    (paste)="onPaste($event)" (drop)="onDrop($event)" (keydown.tab)="tabKey($event)"
+    [placeholder]="note().mode === 'plain' ? 'Start typing…' : 'Write Markdown…'"></textarea>
+</div>

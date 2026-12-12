@@ -1,0 +1,61 @@
+@if (workspace.ready()) {
+  <jp-tabs (closeTab)="run('close:'+$event)"/>
+  <jp-toolbar [format]="editor()?.formatting() || initial" (action)="run($event)"/>
+  <main (pointerdown)="ui.menu.set('')">
+    @for (note of workspace.tabs();track note.id) {
+      <jp-editor [hidden]="note.id!==workspace.activeId()" [note]="note"/>
+    }
+  </main>
+  <input hidden type="file" id="picture-input" #files accept="image/png,image/jpeg,image/webp,image/gif"
+         (change)="editor()?.addFiles(files.files ? arrayFiles(files.files) : []); files.value=''">
+  @if(workspace.recoveryError()) {<aside role="alert">{{workspace.recoveryError()}}</aside>}
+  @if(ui.prefs().status) {
+    <footer>
+      <div class="modes">
+        <button title="Formatted Markdown" [class.on]="workspace.current().mode==='write'" (click)="run('write')"><jp-icon name="write"/>Write</button>
+        <button title="Markdown source (Ctrl+Shift+M)" [class.on]="workspace.current().mode==='source'" (click)="run('source')"><jp-icon name="code"/>Markdown</button>
+        <button [class.on]="workspace.current().mode==='plain'" (click)="run('plain')">Text</button>
+      </div>
+      @if(editor()?.stats(); as stats) {
+        <button title="Go to line" (click)="run('goto')">Ln {{stats.line}}, Col {{stats.column}}</button>
+        <span>{{stats.words}} {{stats.words===1?'word':'words'}}</span>
+        <span class="count">{{stats.selected ? stats.selected + ' selected' : stats.characters + ' characters'}}</span>
+      }
+      <span class="space"></span>
+      <button title="Encoding and line endings" (click)="run('settings')">{{workspace.current().encoding}} · {{workspace.current().lineEnding}}</button>
+      <div class="zoom">
+        <button title="Zoom out" (click)="ui.zoom(-10)"><jp-icon name="minus"/></button>
+        <button title="Reset zoom" (click)="ui.zoom(0)">{{ui.prefs().zoom}}%</button>
+        <button title="Zoom in" (click)="ui.zoom(10)"><jp-icon name="plus"/></button>
+      </div>
+    </footer>
+  }
+  @if(ui.panel()==='settings') {<jp-settings/>}
+  @if(ui.panel()==='find') {
+    <section class="popup find" aria-label="Find and replace">
+      <div><button title="Show replacement" (click)="replacing.set(!replacing())"><jp-icon [name]="replacing()?'up':'down'"/></button>
+        <input #query class="entry" [value]="term()" placeholder="Find" (input)="term.set(query.value);search(0)" (keydown.enter)="search(1)">
+        <small>{{result()}}</small>
+        <button [class.on]="exact()" title="Match case" (click)="exact.set(!exact());search(0)">Aa</button>
+        <button title="Previous" (click)="search(-1)"><jp-icon name="up"/></button>
+        <button title="Next" (click)="search(1)"><jp-icon name="down"/></button>
+        <button title="Close" (click)="dismiss()"><jp-icon name="close"/></button>
+      </div>
+      @if(replacing()) {
+        <div><input #replacement placeholder="Replace with" (keydown.enter)="search(0,replacement.value)">
+          <button (click)="search(0,replacement.value)">Replace</button>
+          <button (click)="search(0,replacement.value,true)">Replace all</button></div>
+      }
+    </section>
+  }
+  @if(ui.panel()==='goto'||ui.panel()==='link') {
+    <div class="overlay dim" (click)="dismiss()"></div>
+    <section class="popup prompt" role="dialog">
+      <header>{{ui.panel()==='goto'?'Go to line':'Insert link'}}<button (click)="dismiss()"><jp-icon name="close"/></button></header>
+      <input class="entry" #value [type]="ui.panel()==='goto'?'number':'url'" [value]="ui.panel()==='goto'?line():''"
+             placeholder="https://" (keydown.enter)="submit(value.value)">
+      <button class="primary" (click)="submit(value.value)">{{ui.panel()==='goto'?'Go':'Insert'}}</button>
+    </section>
+  }
+  @if(ui.message()) {<div role="status" class="toast">{{ui.message()}}</div>}
+}

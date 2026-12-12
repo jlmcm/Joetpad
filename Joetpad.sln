@@ -1,0 +1,179 @@
+Microsoft Visual Studio Solution File, Format Version 12.00
+# Visual Studio Version 17
+VisualStudioVersion = 17.0.31903.59
+MinimumVisualStudioVersion = 10.0.40219.1
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Joetpad.Api", "src\Joetpad.Api\Joetpad.Api.csproj", "{9D93A59D-53A8-400A-A87F-D6425BCE0141}"
+EndProject
+Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "tests", "tests", "{0AB3BF05-4346-4AA6-1389-037BE0695223}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Joetpad.Tests", "tests\Joetpad.Tests\Joetpad.Tests.csproj", "{F5541E3B-3C66-46D0-AA6C-BCC97E2E09BF}"
+EndProject
+Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "src", "src", "{827E0CD3-B72D-47B6-A68D-7590B98EB39B}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Joetpad.Infrastructure", "src\Joetpad.Infrastructure\Joetpad.Infrastructure.csproj", "{359BDE55-408B-4DEA-B159-A03AEBE4AA25}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Joetpad.Application", "src\Joetpad.Application\Joetpad.Application.csproj", "{ACD406A6-42DA-4FC0-BDEA-6DA56AC8D689}"
+EndProject
+Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "Solution Items", "Solution Items", "{663EDB19-77A8-573C-8FE8-79AF12045CD7}"
+	ProjectSection(SolutionItems) = preProject
+		Build.ps1 = Build.ps1
+		Directory.Build.props = Directory.Build.props
+		README.md = README.md
+	EndProjectSection
+EndProject
+Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "Joetpad.Desktop", "Joetpad.Desktop", "{725B8F02-E83A-543F-9DF1-042BA767BDB8}"
+	ProjectSection(SolutionItems) = preProject
+		src\Joetpad.Desktop\api-process.cjs = src\Joetpad.Desktop\api-process.cjs
+		src\Joetpad.Desktop\documents.cjs = src\Joetpad.Desktop\documents.cjs
+		src\Joetpad.Desktop\file-codec.cjs = src\Joetpad.Desktop\file-codec.cjs
+		src\Joetpad.Desktop\file-codec.test.cjs = src\Joetpad.Desktop\file-codec.test.cjs
+		src\Joetpad.Desktop\joetpad.ico = src\Joetpad.Desktop\joetpad.ico
+		src\Joetpad.Desktop\main.cjs = src\Joetpad.Desktop\main.cjs
+		src\Joetpad.Desktop\package.json = src\Joetpad.Desktop\package.json
+		src\Joetpad.Desktop\preload.cjs = src\Joetpad.Desktop\preload.cjs
+	EndProjectSection
+EndProject
+Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "Joetpad.UI", "Joetpad.UI", "{BE213C03-174B-55AE-8988-431BF15EF307}"
+	ProjectSection(SolutionItems) = preProject
+		src\Joetpad.UI\angular.json = src\Joetpad.UI\angular.json
+		src\Joetpad.UI\package.json = src\Joetpad.UI\package.json
+		src\Joetpad.UI\proxy.conf.json = src\Joetpad.UI\proxy.conf.json
+		src\Joetpad.UI\tsconfig.app.json = src\Joetpad.UI\tsconfig.app.json
+		src\Joetpad.UI\tsconfig.json = src\Joetpad.UI\tsconfig.json
+	EndProjectSection
+EndProject
+Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "public", "public", "{52DD9106-83FE-5465-AE42-37E75E9D5EF1}"
+	ProjectSection(SolutionItems) = preProject
+		src\Joetpad.UI\public\joetpad.svg = src\Joetpad.UI\public\joetpad.svg
+	EndProjectSection
+EndProject
+Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "src", "src", "{88E491EB-A7AD-5F1D-B490-81314111CCA1}"
+	ProjectSection(SolutionItems) = preProject
+		src\Joetpad.UI\src\index.html = src\Joetpad.UI\src\index.html
+		src\Joetpad.UI\src\main.ts = src\Joetpad.UI\src\main.ts
+		src\Joetpad.UI\src\styles.css = src\Joetpad.UI\src\styles.css
+	EndProjectSection
+EndProject
+Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "app", "app", "{CCA765A9-0CBF-5A71-A78A-06EF4E7E6353}"
+	ProjectSection(SolutionItems) = preProject
+		src\Joetpad.UI\src\app\app.config.ts = src\Joetpad.UI\src\app\app.config.ts
+		src\Joetpad.UI\src\app\app.css = src\Joetpad.UI\src\app\app.css
+		src\Joetpad.UI\src\app\app.html = src\Joetpad.UI\src\app\app.html
+		src\Joetpad.UI\src\app\app.ts = src\Joetpad.UI\src\app\app.ts
+	EndProjectSection
+EndProject
+Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "editor", "editor", "{57BE337C-4F02-5758-9773-43232DE07A7D}"
+	ProjectSection(SolutionItems) = preProject
+		src\Joetpad.UI\src\app\editor\commands.ts = src\Joetpad.UI\src\app\editor\commands.ts
+		src\Joetpad.UI\src\app\editor\editor.html = src\Joetpad.UI\src\app\editor\editor.html
+		src\Joetpad.UI\src\app\editor\editor.ts = src\Joetpad.UI\src\app\editor\editor.ts
+		src\Joetpad.UI\src\app\editor\image-view.ts = src\Joetpad.UI\src\app\editor\image-view.ts
+		src\Joetpad.UI\src\app\editor\markdown.spec.ts = src\Joetpad.UI\src\app\editor\markdown.spec.ts
+		src\Joetpad.UI\src\app\editor\markdown.ts = src\Joetpad.UI\src\app\editor\markdown.ts
+		src\Joetpad.UI\src\app\editor\search.ts = src\Joetpad.UI\src\app\editor\search.ts
+		src\Joetpad.UI\src\app\editor\toolbar.css = src\Joetpad.UI\src\app\editor\toolbar.css
+		src\Joetpad.UI\src\app\editor\toolbar.html = src\Joetpad.UI\src\app\editor\toolbar.html
+		src\Joetpad.UI\src\app\editor\toolbar.ts = src\Joetpad.UI\src\app\editor\toolbar.ts
+	EndProjectSection
+EndProject
+Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "shared", "shared", "{809E5646-860E-5A4B-907A-41DC96A69748}"
+	ProjectSection(SolutionItems) = preProject
+		src\Joetpad.UI\src\app\shared\icon.ts = src\Joetpad.UI\src\app\shared\icon.ts
+	EndProjectSection
+EndProject
+Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "workspace", "workspace", "{6AF5C5C2-316E-5A6F-A1B1-8103BFACB00F}"
+	ProjectSection(SolutionItems) = preProject
+		src\Joetpad.UI\src\app\workspace\desktop.ts = src\Joetpad.UI\src\app\workspace\desktop.ts
+		src\Joetpad.UI\src\app\workspace\document.ts = src\Joetpad.UI\src\app\workspace\document.ts
+		src\Joetpad.UI\src\app\workspace\settings.html = src\Joetpad.UI\src\app\workspace\settings.html
+		src\Joetpad.UI\src\app\workspace\settings.ts = src\Joetpad.UI\src\app\workspace\settings.ts
+		src\Joetpad.UI\src\app\workspace\tab-strip.css = src\Joetpad.UI\src\app\workspace\tab-strip.css
+		src\Joetpad.UI\src\app\workspace\tab-strip.html = src\Joetpad.UI\src\app\workspace\tab-strip.html
+		src\Joetpad.UI\src\app\workspace\tab-strip.ts = src\Joetpad.UI\src\app\workspace\tab-strip.ts
+		src\Joetpad.UI\src\app\workspace\ui-service.ts = src\Joetpad.UI\src\app\workspace\ui-service.ts
+		src\Joetpad.UI\src\app\workspace\workspace-api.ts = src\Joetpad.UI\src\app\workspace\workspace-api.ts
+		src\Joetpad.UI\src\app\workspace\workspace-service.ts = src\Joetpad.UI\src\app\workspace\workspace-service.ts
+	EndProjectSection
+EndProject
+Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "tools", "tools", "{5C00CB59-5A03-5430-AF71-0EA32CB187E7}"
+	ProjectSection(SolutionItems) = preProject
+		tools\New-Icon.ps1 = tools\New-Icon.ps1
+		tools\Package.ps1 = tools\Package.ps1
+	EndProjectSection
+EndProject
+Global
+	GlobalSection(SolutionConfigurationPlatforms) = preSolution
+		Debug|Any CPU = Debug|Any CPU
+		Debug|x64 = Debug|x64
+		Debug|x86 = Debug|x86
+		Release|Any CPU = Release|Any CPU
+		Release|x64 = Release|x64
+		Release|x86 = Release|x86
+	EndGlobalSection
+	GlobalSection(ProjectConfigurationPlatforms) = postSolution
+		{F5541E3B-3C66-46D0-AA6C-BCC97E2E09BF}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{F5541E3B-3C66-46D0-AA6C-BCC97E2E09BF}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{F5541E3B-3C66-46D0-AA6C-BCC97E2E09BF}.Debug|x64.ActiveCfg = Debug|Any CPU
+		{F5541E3B-3C66-46D0-AA6C-BCC97E2E09BF}.Debug|x64.Build.0 = Debug|Any CPU
+		{F5541E3B-3C66-46D0-AA6C-BCC97E2E09BF}.Debug|x86.ActiveCfg = Debug|Any CPU
+		{F5541E3B-3C66-46D0-AA6C-BCC97E2E09BF}.Debug|x86.Build.0 = Debug|Any CPU
+		{F5541E3B-3C66-46D0-AA6C-BCC97E2E09BF}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{F5541E3B-3C66-46D0-AA6C-BCC97E2E09BF}.Release|Any CPU.Build.0 = Release|Any CPU
+		{F5541E3B-3C66-46D0-AA6C-BCC97E2E09BF}.Release|x64.ActiveCfg = Release|Any CPU
+		{F5541E3B-3C66-46D0-AA6C-BCC97E2E09BF}.Release|x64.Build.0 = Release|Any CPU
+		{F5541E3B-3C66-46D0-AA6C-BCC97E2E09BF}.Release|x86.ActiveCfg = Release|Any CPU
+		{F5541E3B-3C66-46D0-AA6C-BCC97E2E09BF}.Release|x86.Build.0 = Release|Any CPU
+		{359BDE55-408B-4DEA-B159-A03AEBE4AA25}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{359BDE55-408B-4DEA-B159-A03AEBE4AA25}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{359BDE55-408B-4DEA-B159-A03AEBE4AA25}.Debug|x64.ActiveCfg = Debug|Any CPU
+		{359BDE55-408B-4DEA-B159-A03AEBE4AA25}.Debug|x64.Build.0 = Debug|Any CPU
+		{359BDE55-408B-4DEA-B159-A03AEBE4AA25}.Debug|x86.ActiveCfg = Debug|Any CPU
+		{359BDE55-408B-4DEA-B159-A03AEBE4AA25}.Debug|x86.Build.0 = Debug|Any CPU
+		{359BDE55-408B-4DEA-B159-A03AEBE4AA25}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{359BDE55-408B-4DEA-B159-A03AEBE4AA25}.Release|Any CPU.Build.0 = Release|Any CPU
+		{359BDE55-408B-4DEA-B159-A03AEBE4AA25}.Release|x64.ActiveCfg = Release|Any CPU
+		{359BDE55-408B-4DEA-B159-A03AEBE4AA25}.Release|x64.Build.0 = Release|Any CPU
+		{359BDE55-408B-4DEA-B159-A03AEBE4AA25}.Release|x86.ActiveCfg = Release|Any CPU
+		{359BDE55-408B-4DEA-B159-A03AEBE4AA25}.Release|x86.Build.0 = Release|Any CPU
+		{ACD406A6-42DA-4FC0-BDEA-6DA56AC8D689}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{ACD406A6-42DA-4FC0-BDEA-6DA56AC8D689}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{ACD406A6-42DA-4FC0-BDEA-6DA56AC8D689}.Debug|x64.ActiveCfg = Debug|Any CPU
+		{ACD406A6-42DA-4FC0-BDEA-6DA56AC8D689}.Debug|x64.Build.0 = Debug|Any CPU
+		{ACD406A6-42DA-4FC0-BDEA-6DA56AC8D689}.Debug|x86.ActiveCfg = Debug|Any CPU
+		{ACD406A6-42DA-4FC0-BDEA-6DA56AC8D689}.Debug|x86.Build.0 = Debug|Any CPU
+		{ACD406A6-42DA-4FC0-BDEA-6DA56AC8D689}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{ACD406A6-42DA-4FC0-BDEA-6DA56AC8D689}.Release|Any CPU.Build.0 = Release|Any CPU
+		{ACD406A6-42DA-4FC0-BDEA-6DA56AC8D689}.Release|x64.ActiveCfg = Release|Any CPU
+		{ACD406A6-42DA-4FC0-BDEA-6DA56AC8D689}.Release|x64.Build.0 = Release|Any CPU
+		{ACD406A6-42DA-4FC0-BDEA-6DA56AC8D689}.Release|x86.ActiveCfg = Release|Any CPU
+		{ACD406A6-42DA-4FC0-BDEA-6DA56AC8D689}.Release|x86.Build.0 = Release|Any CPU
+		{9D93A59D-53A8-400A-A87F-D6425BCE0141}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{9D93A59D-53A8-400A-A87F-D6425BCE0141}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{9D93A59D-53A8-400A-A87F-D6425BCE0141}.Debug|x64.ActiveCfg = Debug|Any CPU
+		{9D93A59D-53A8-400A-A87F-D6425BCE0141}.Debug|x64.Build.0 = Debug|Any CPU
+		{9D93A59D-53A8-400A-A87F-D6425BCE0141}.Debug|x86.ActiveCfg = Debug|Any CPU
+		{9D93A59D-53A8-400A-A87F-D6425BCE0141}.Debug|x86.Build.0 = Debug|Any CPU
+		{9D93A59D-53A8-400A-A87F-D6425BCE0141}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{9D93A59D-53A8-400A-A87F-D6425BCE0141}.Release|Any CPU.Build.0 = Release|Any CPU
+		{9D93A59D-53A8-400A-A87F-D6425BCE0141}.Release|x64.ActiveCfg = Release|Any CPU
+		{9D93A59D-53A8-400A-A87F-D6425BCE0141}.Release|x64.Build.0 = Release|Any CPU
+		{9D93A59D-53A8-400A-A87F-D6425BCE0141}.Release|x86.ActiveCfg = Release|Any CPU
+		{9D93A59D-53A8-400A-A87F-D6425BCE0141}.Release|x86.Build.0 = Release|Any CPU
+	EndGlobalSection
+	GlobalSection(SolutionProperties) = preSolution
+		HideSolutionNode = FALSE
+	EndGlobalSection
+	GlobalSection(NestedProjects) = preSolution
+		{725B8F02-E83A-543F-9DF1-042BA767BDB8} = {827E0CD3-B72D-47B6-A68D-7590B98EB39B}
+		{BE213C03-174B-55AE-8988-431BF15EF307} = {827E0CD3-B72D-47B6-A68D-7590B98EB39B}
+		{52DD9106-83FE-5465-AE42-37E75E9D5EF1} = {BE213C03-174B-55AE-8988-431BF15EF307}
+		{88E491EB-A7AD-5F1D-B490-81314111CCA1} = {BE213C03-174B-55AE-8988-431BF15EF307}
+		{CCA765A9-0CBF-5A71-A78A-06EF4E7E6353} = {88E491EB-A7AD-5F1D-B490-81314111CCA1}
+		{57BE337C-4F02-5758-9773-43232DE07A7D} = {CCA765A9-0CBF-5A71-A78A-06EF4E7E6353}
+		{809E5646-860E-5A4B-907A-41DC96A69748} = {CCA765A9-0CBF-5A71-A78A-06EF4E7E6353}
+		{6AF5C5C2-316E-5A6F-A1B1-8103BFACB00F} = {CCA765A9-0CBF-5A71-A78A-06EF4E7E6353}
+		{F5541E3B-3C66-46D0-AA6C-BCC97E2E09BF} = {0AB3BF05-4346-4AA6-1389-037BE0695223}
+		{359BDE55-408B-4DEA-B159-A03AEBE4AA25} = {827E0CD3-B72D-47B6-A68D-7590B98EB39B}
+		{ACD406A6-42DA-4FC0-BDEA-6DA56AC8D689} = {827E0CD3-B72D-47B6-A68D-7590B98EB39B}
+	EndGlobalSection
+EndGlobal

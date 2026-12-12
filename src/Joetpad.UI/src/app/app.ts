@@ -1,0 +1,126 @@
+import { ChangeDetectionStrategy, Component, computed, effect, inject, signal, viewChildren } from '@angular/core';
+import { TabStrip } from './workspace/tab-strip';
+import { Settings } from './workspace/settings';
+import { WorkspaceService } from './workspace/workspace-service';
+import { UiService } from './workspace/ui-service';
+import { Editor } from './editor/editor';
+import { Toolbar } from './editor/toolbar';
+import { Icon } from './shared/icon';
+
+const keys: Record<string,string> = {
+  n:'new', t:'new', o:'open', s:'save', 'shift+s':'saveAs', 'alt+s':'saveAll', p:'print',
+  w:'close', f:'find', h:'replace', g:'goto', k:'link', 'shift+i':'image', ',':'settings',
+  '=':'in', '+':'in', 'shift++':'in', '-':'out', '0':'reset', tab:'next', 'shift+tab':'previous',
+  'shift+m':'toggle', 'shift+v':'plainPaste',
+};
+
+@Component({
+  selector:'jp-root', imports:[TabStrip, Settings, Editor, Toolbar, Icon],
+  changeDetection: ChangeDetectionStrategy.OnPush, templateUrl:'./app.html', styleUrl:'./app.css',
+  host:{'(document:keydown)':'key($event)', '(wheel)':'wheel($event)'},
+})
+export class App {
+  readonly arrayFiles = (files: FileList) => Array.from(files);
+  readonly workspace = inject(WorkspaceService);
+  readonly ui = inject(UiService);
+  readonly editors = viewChildren(Editor);
+  readonly editor = computed(() => this.editors().find(item => item.note().id === this.workspace.activeId()));
+  readonly initial = {active: [] as string[],style:'Paragraph',undo:false,redo:false};
+  readonly result = signal('');
+  readonly term = signal('');
+  readonly exact = signal(false);
+  readonly replacing = signal(false);
+  readonly line = signal('1');
+  constructor() {
+    window.joetpad?.onAction(action => void this.run(action));
+    void this.workspace.load();
+    effect(() => {
+      const current = this.workspace.current();
+      document.title = (current.dirty ? '• ' : '') + current.name + ' — Joetpad';
+    });
+    effect(() => {
+      this.workspace.activeId();
+      requestAnimationFrame(() => {
+        document.querySelector('[aria-selected=true]')?.scrollIntoView({block:'nearest',inline:'nearest'});
+        this.editor()?.focus();
+      });
+    });
+  }
+
+  key(e: KeyboardEvent) {
+    if (e.isComposing) return;
+    if (e.key === 'Escape') {
+      this.dismiss();
+      return;
+    }
+    if (this.ui.panel() === 'settings') return;
+    const key = (e.altKey?'alt+':'')+(e.shiftKey?'shift+':'')+e.key.toLowerCase();
+    let action = e.ctrlKey ? keys[key] : ({F5:'time',F3:'forward',F2:'source'} as Record<string,string>)[e.key];
+    if (e.ctrlKey && this.workspace.current().mode==='source' && !this.ui.panel()) {
+      action ??= ({b:'strong',i:'em','shift+x':'strike'} as Record<string,string>)[key];
+    }
+    if (action && this.workspace.ready()) {
+      e.preventDefault();
+      if (action==='forward' && this.term()) this.search(e.shiftKey ? -1 : 1);
+      else void this.run(action === 'forward' ? 'find' : action);
+    }
+  }
+  wheel(event: WheelEvent) {
+    if (event.ctrlKey) { event.preventDefault(); this.ui.zoom(event.deltaY < 0 ? 10 : -10); }
+  }
+  dismiss() { this.ui.panel.set(''); this.ui.menu.set(''); this.editor()?.focus(); }
+  private show(panel: string) {
+    this.ui.panel.set(panel);
+    requestAnimationFrame(() => document.querySelector<HTMLInputElement>('.entry')?.select());
+  }
+  async run(action: string) {
+    this.ui.menu.set('');
+    const e = this.editor();
+    const ws = this.workspace;
+    try {
+      if (action.startsWith('recent:')) await ws.open(action.slice(7));
+      else if (action.startsWith('close:')) await ws.close(action.slice(6));
+      else switch (action) {
+        case 'new': ws.create(); break;
+        case 'next': case 'previous': ws.cycle(action==='next'?1:-1); break;
+        case 'open': await ws.open(); break;
+        case 'save': case 'saveAs': await ws.save(action==='saveAs'); break;
+        case 'saveAll': for(const note of ws.tabs()) if(note.dirty && !await ws.save(false,note)) break; break;
+        case 'close': await ws.close(ws.activeId()); break;
+        case 'exit': await ws.exit(); break;
+        case 'image': {
+          if (!window.joetpad) document.getElementById('picture-input')?.click();
+          else {
+            const src = await window.joetpad.image();
+            if (src) await e?.addImage(src);
+          }
+          break;
+        }
+        case 'find': case 'replace':
+          this.term.set(e?.selectedText().slice(0,500) || this.term());
+          this.result.set('');
+          this.replacing.set(action==='replace');
+          this.show('find'); break;
+        case 'goto': this.line.set(String(e?.stats().line || 1)); this.show('goto'); break;
+        case 'link': case 'settings': this.show(action); break;
+        case 'in': case 'out': case 'reset': this.ui.zoom(action==='in'?10:action==='out'?-10:0); break;
+        case 'wrap': case 'spell': case 'status': case 'center': this.ui.set({[action]: !this.ui.prefs()[action]}); break;
+        case 'source': case 'plain': case 'write': ws.update({mode:action}); break;
+        case 'toggle': ws.update({mode:ws.current().mode==='write'?'source':'write'}); break;
+        case 'print': case 'plainPaste': case 'swagger': window.joetpad?.command(action); break;
+        default: e?.action(action);
+      }
+    } catch (error) { this.ui.error(error); }
+  }
+  submit(value: string) {
+    try {
+      if (this.ui.panel()==='goto') this.editor()?.goTo(+value);
+      else this.editor()?.link(value.trim());
+      this.dismiss();
+    } catch (error) { this.ui.error(error); }
+  }
+  search(step: number, replacement?: string, all = false) {
+    this.result.set(this.editor()?.find(this.term(),this.exact(),step,replacement,all) ?? '');
+    document.querySelector<HTMLInputElement>('.entry')?.focus();
+  }
+}

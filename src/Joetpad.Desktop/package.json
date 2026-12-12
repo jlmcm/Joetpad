@@ -1,0 +1,10 @@
+{
+  "name": "joetpad",
+  "productName": "Joetpad",
+  "version": "1.0.0",
+  "description": "A local Markdown and plain text editor for Windows",
+  "private": true,
+  "main": "main.cjs",
+  "scripts": { "start": "electron .", "test": "node --test *.test.cjs" },
+  "devDependencies": { "electron": "45.7.0" }
+}

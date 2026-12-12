@@ -1,0 +1,15 @@
+<div class="brand"><img src="joetpad.svg" alt="">Joetpad</div>
+<div class="tabs" role="tablist" aria-label="Open documents">
+  @for (tab of workspace.tabs(); track tab.id) {
+    <div [class.active]="tab.id === workspace.activeId()" class="tab" (auxclick)="$event.button===1 && closeTab.emit(tab.id)">
+      <button role="tab" [attr.aria-selected]="tab.id === workspace.activeId()" [title]="tab.path || tab.name"
+              (click)="workspace.activate(tab.id)">
+        <jp-icon name="file"/><span>{{tab.name}}</span>
+      </button>
+      <button class="close" [class.dirty]="tab.dirty" [title]="'Close ' + tab.name" (click)="closeTab.emit(tab.id)">
+        <jp-icon name="close"/>
+      </button>
+    </div>
+  }
+</div>
+<button class="new" title="New tab (Ctrl+N)" (click)="workspace.create()"><jp-icon name="plus"/></button>

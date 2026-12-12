@@ -1,0 +1,21 @@
+# Build output and local state
+.vs/
+.vscode/
+.idea/
+**/bin/
+**/obj/
+**/node_modules/
+**/.angular/
+**/dist/
+**/.build/
+**/coverage/
+**/TestResults/
+/App/
+/artifacts/
+*.user
+*.suo
+*.log
+*.lnk
+.env*
+workspace.json
+workspace.json.*

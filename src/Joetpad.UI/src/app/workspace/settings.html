@@ -1,0 +1,23 @@
+<div class="overlay dim" (click)="ui.panel.set('')"></div>
+<section class="popup settings" role="dialog" aria-label="Settings">
+  <header>Settings <button title="Close" (click)="ui.panel.set('')"><jp-icon name="close"/></button></header>
+  <label>Theme<select #theme [value]="ui.prefs().theme" (change)="setText('theme',theme.value)">
+    <option value="system">Use Windows setting</option><option value="light">Light</option><option value="dark">Dark</option></select></label>
+  <label>Font<select #font (change)="setText('font',font.value)">
+    @for(name of ['Segoe UI','Calibri','Consolas','Georgia','Arial','Cambria','Courier New','Verdana'];track name) {
+      <option [selected]="ui.prefs().font===name">{{name}}</option>
+    }</select></label>
+  <label>Font size<input #size type="number" min="10" max="60" [value]="ui.prefs().size" (change)="ui.set({size: +size.value >=10 && +size.value <=60 ? +size.value : 17})"></label>
+  <label>Reading order<select #order [value]="ui.prefs().direction" (change)="setText('direction',order.value)">
+    <option value="auto">Automatic</option><option value="ltr">Left to right</option><option value="rtl">Right to left</option></select></label>
+  @for (option of choices;track option[0]) {
+    <label>{{option[1]}}<input type="checkbox" [checked]="ui.prefs()[option[0]]" (change)="toggle(option[0])"></label>
+  }
+  <h4>Current document</h4>
+  <label>Encoding<select #enc (change)="encoding(enc.value)">
+    @for(value of ['UTF-8','UTF-8 BOM','UTF-16 LE','UTF-16 BE','Windows-1252'];track value) {<option [selected]="workspace.current().encoding===value">{{value}}</option>}
+  </select></label>
+  <label>Line endings<select #eol [value]="workspace.current().lineEnding" (change)="endings(eol.value)">
+    <option value="CRLF">Windows (CRLF)</option><option value="LF">Unix (LF)</option><option value="CR">Mac (CR)</option>
+  </select></label>
+</section>

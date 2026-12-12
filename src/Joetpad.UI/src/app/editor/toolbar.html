@@ -1,0 +1,39 @@
+<nav aria-label="Main menu">
+  @for (name of groups; track name) {
+    <button [class.on]="ui.menu()===name" (click)="ui.toggle(name)">{{name}}</button>
+  }
+</nav>
+<div class="tools" role="toolbar" aria-label="Formatting" (mousedown)="$event.preventDefault()">
+  <button title="Undo (Ctrl+Z)" [disabled]="!format().undo" (click)="execute('undo')"><jp-icon name="undo"/></button>
+  <button title="Redo (Ctrl+Y)" [disabled]="!format().redo" (click)="execute('redo')"><jp-icon name="redo"/></button>
+  @if (workspace.current().mode !== 'plain') {
+    <i></i>
+    <button class="styles" title="Paragraph style" (click)="ui.toggle('styles')">{{format().style}} <jp-icon name="chevron"/></button>
+    @for (tool of tools; track tool[0]) {
+      @if (tool[0]==='bullets'||tool[0]==='link') {<i></i>}
+      <button [class]="tool[0]" [class.on]="format().active.includes(tool[0])"
+              [title]="tool[1] + (tool[2] ? ' ('+tool[2]+')' : '')"
+              (click)="tool[0]==='table' && format().active.includes('table') ? ui.toggle('grid') : execute(tool[0])">
+        <jp-icon [name]="tool[0]"/>
+      </button>
+    }
+  }
+</div>
+<div class="right">
+  <button title="Save (Ctrl+S)" (click)="execute('save')"><jp-icon name="save"/></button>
+  <button title="Find (Ctrl+F)" (click)="execute('find')"><jp-icon name="find"/></button>
+  <button title="Settings" (click)="execute('settings')"><jp-icon name="settings"/></button>
+</div>
+@if (ui.menu()) {
+  <div class="overlay" (pointerdown)="ui.menu.set('')"></div>
+  <section [class]="'popup '+ui.menu()" role="menu">
+    @for (item of items();track $index) {
+      @if (item[0]) {
+        <button role="menuitem" [disabled]="item[0]==='empty'" (click)="execute(item[0])">
+          <span class="tick">@if(checked(item[0])) {<jp-icon name="check"/>}</span>
+          <span class="name">{{item[1]}}</span><small>{{item[2]}}</small>
+        </button>
+      } @else {<hr>}
+    }
+  </section>
+}

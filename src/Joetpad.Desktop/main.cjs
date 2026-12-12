@@ -1,0 +1,100 @@
+const {app,BrowserWindow,Menu,clipboard,dialog,ipcMain,nativeImage,shell} = require('electron');
+const path = require('node:path');
+const fs = require('node:fs');
+const {startApi} = require('./api-process.cjs');
+const {Documents} = require('./documents.cjs');
+
+app.setName('Joetpad');
+app.setAppUserModelId('Joetpad.Editor');
+let win, api, docs, quitting=false;
+const colors = dark => ({color:dark?'#151a1f':'#e8eef0',symbolColor:dark?'#e3e9eb':'#202d34',height:44});
+if (!app.requestSingleInstanceLock()) app.quit();
+else {
+  app.on('second-instance',()=>{ if (win?.isMinimized()) win.restore(); win?.focus(); });
+  app.whenReady().then(start).catch(e=>{dialog.showErrorBox('Joetpad could not start',e.message);app.quit();});
+}
+app.on('before-quit',()=>api?.stop());
+app.on('window-all-closed',()=>app.quit());
+
+async function start() {
+  Menu.setApplicationMenu(null);
+  const userData=app.getPath('userData');
+  const settings=path.join(userData,'preferences.json');
+  let preferences='{}';
+  try { preferences=fs.readFileSync(settings,'utf8'); JSON.parse(preferences); } catch { preferences='{}'; }
+  const dark = JSON.parse(preferences).theme==='dark';
+  api=startApi(path.join(__dirname,'api'),path.join(userData,'Recovery'));
+  const base=await api.ready;
+  win=new BrowserWindow({
+    title:'Joetpad',width:1140,height:790,minWidth:710,minHeight:480,
+    show:false,backgroundColor:dark?'#1e2226':'#ffffff',icon:path.join(__dirname,'joetpad.ico'),
+    titleBarStyle:'hidden',titleBarOverlay:colors(dark),
+    webPreferences:{preload:path.join(__dirname,'preload.cjs'),nodeIntegration:false,
+      contextIsolation:true,sandbox:true,spellcheck:true,webSecurity:true},
+  });
+  const web=win.webContents;
+  web.session.setPermissionRequestHandler((_web,_type,callback)=>callback(false));
+  web.session.webRequest.onBeforeSendHeaders((request,callback)=>{
+    if (!request.url.startsWith(base+'/')) return callback({cancel:true});
+    const requestHeaders = {...request.requestHeaders,'X-Joetpad-Session':api.key};
+    callback({requestHeaders});
+  });
+  function secure(contents) {
+    contents.setWindowOpenHandler(()=>({action:'deny'}));
+    contents.on('will-navigate',event=>event.preventDefault());
+    contents.on('will-attach-webview',event=>event.preventDefault());
+  }
+  secure(web);
+  docs=new Documents(win);
+  await docs.init();
+  const trusted = event => event.sender===web && event.senderFrame===web.mainFrame &&
+    event.senderFrame.url===base+'/';
+  const handle=(channel,fn)=>ipcMain.handle(channel,(event,...args)=>{
+    if (!trusted(event)) throw Error('Untrusted window.');
+    return fn(...args);
+  });
+  handle('open',file=>docs.open(file));
+  handle('image',()=>docs.image());
+  handle('recent',()=>docs.recent());
+  handle('save',(note,saveAs)=>docs.save(note,saveAs));
+  handle('confirm-close',async name=>{
+    const result=await dialog.showMessageBox(win,{message:'Save changes to '+name+'?',
+      buttons:['Save','Don’t save','Cancel'],defaultId:0,cancelId:2,type:'question'});
+    return ['save','discard','cancel'][result.response];
+  });
+  ipcMain.on('preferences',event=>{event.returnValue=trusted(event)?preferences:'{}';});
+  ipcMain.on('command',(event,action)=>{
+    if (!trusted(event) || typeof action!=='string') return;
+    if (['copy','cut','paste','selectAll','pasteAndMatchStyle'].includes(action)) web[action]();
+    else if (action==='plainPaste') web.pasteAndMatchStyle();
+    else if (action==='print') web.print({printBackground:true});
+    else if (action==='quit') { quitting=true; win.close(); }
+    else if (action==='dark'||action==='light') win.setTitleBarOverlay(colors(action==='dark'));
+    else if (action.startsWith('preferences:') && action.length<4096) {
+      fs.writeFile(settings,action.slice(12),()=>{});
+    } else if (/^copy-image:data:image\/(png|jpeg|gif|webp);base64,/i.test(action)) {
+      const image=nativeImage.createFromDataURL(action.slice(11));
+      if (!image.isEmpty()) clipboard.writeImage(image);
+    } else if (/^link:https?:\/\//i.test(action) || /^link:mailto:/i.test(action)) {
+      void shell.openExternal(action.slice(5));
+    } else if (action==='swagger') {
+      const inspector=new BrowserWindow({parent:win,width:960,height:750,title:'Joetpad API',
+        webPreferences:{sandbox:true,nodeIntegration:false,contextIsolation:true}});
+      secure(inspector.webContents);
+      void inspector.loadURL(base+'/swagger/index.html');
+    }
+  });
+  web.on('context-menu',(_,info)=>{
+    const items=info.dictionarySuggestions.slice(0,5).map(word=>({label:word,click:()=>web.replaceMisspelling(word)}));
+    if (items.length) items.push({type:'separator'});
+    const command = (label,name)=>({label,click:()=>web.send('action',name)});
+    items.push(command('Undo','undo'),command('Redo','redo'),{type:'separator'}, {role:'cut'},{role:'copy'},
+      {role:'paste'},{role:'pasteAndMatchStyle'},{role:'selectAll'},{type:'separator'},command('Insert image…','image'));
+    Menu.buildFromTemplate(items).popup({window:win});
+  });
+  win.on('close',event=>{
+    if (!quitting && !web.isCrashed()) { event.preventDefault();web.send('action','exit'); }
+  });
+  win.once('ready-to-show',()=>win.show());
+  await win.loadURL(base+'/');
+}

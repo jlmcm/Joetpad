@@ -28,7 +28,7 @@ export class App {
   readonly workspace = inject(WorkspaceService);
   readonly ui = inject(UiService);
   readonly editors = viewChildren(Editor);
-  readonly editor = computed(() => this.editors()[this.workspace.tabs().findIndex(tab => tab.id === this.workspace.activeId())]);
+  readonly editor = computed<Editor | undefined>(() => this.editors()[this.workspace.tabs().findIndex(tab => tab.id === this.workspace.activeId())]);
   readonly initial = {active: [] as string[],style:'Paragraph',undo:false,redo:false};
   readonly result = signal('');
   readonly term = signal('');
@@ -56,6 +56,7 @@ export class App {
   }
 
   key(e: KeyboardEvent) {
+    if (this.workspace.moving()) { e.preventDefault(); return; }
     if (e.isComposing || this.workspace.preview()) return;
     if (e.key==='Escape' && this.workspace.fileMenu()) {
       this.workspace.fileMenu.set(null);
@@ -94,6 +95,7 @@ export class App {
     if (!preview) requestAnimationFrame(()=>this.editor()?.focus());
   }
   async run(action: string) {
+    if (this.workspace.moving()) return;
     this.ui.menu.set('');
     const e = this.editor();
     const ws = this.workspace;

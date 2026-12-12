@@ -1,11 +1,10 @@
-<div class="title-row" [class.dragging]="dragging()" [class.target]="overTitle()" (dragover)="allow($event)"
-     (dragleave)="overTitle.set(false)" (drop)="drop($event)">
+<div class="title-row">
   <div class="tabs" role="tablist" aria-label="Main tabs">
     @for (tab of workspace.mainTabs(); track tab.id) {
-      <div [class.active]="tab.id === workspace.activeMainId()" class="tab"
+      <div [class.active]="tab.id === workspace.activeMainId()" class="tab" [attr.data-tab-id]="tab.id"
            (contextmenu)="!tab.folder && workspace.showFileMenu($event,{id:tab.id})" (auxclick)="$event.button===1 && closeTab.emit(tab.id)">
         <button role="tab" [attr.aria-selected]="tab.id === workspace.activeMainId()" [title]="tab.path || tab.name"
-                (click)="workspace.activate(tab.id)">
+                (pointerdown)="begin($event,tab.id,tab.name)" (click)="activate(tab.id)">
           <jp-icon [name]="tab.folder ? 'folder' : 'file'"/><span>{{tab.name}}</span>
         </button>
         <button class="close" [class.dirty]="tab.dirty" [title]="'Close ' + tab.name" (click)="closeTab.emit(tab.id)">
@@ -16,17 +15,20 @@
   </div>
   <button class="new" title="New tab (Ctrl+N)" (click)="workspace.create()"><jp-icon name="plus"/></button>
   <button class="new" title="Open folder (Ctrl+Shift+O)" (click)="openFolder.emit()"><jp-icon name="folder"/></button>
-  @if (dragging()) {<span class="drop-note">Drop here to move to main tabs</span>}
+  @if (marker() !== null) { <span class="marker" [style.left.px]="marker()"></span> }
+  @if (ghost(); as tab) {
+    <span class="drag-ghost" [style.left.px]="tab.x+10" [style.top.px]="tab.y+10">{{tab.name}}</span>
+  }
 </div>
 @if (workspace.activeFolder(); as folder) {
   @if (workspace.childTabs().length) {
     <div class="children" role="tablist" [attr.aria-label]="'Tabs in '+folder.name">
       @for (file of workspace.childTabs(); track file.id) {
-        <div class="tab" [class.active]="file.id === workspace.activeId()" draggable="true"
+        <div class="tab" [class.active]="file.id === workspace.activeId()"
              (contextmenu)="workspace.showFileMenu($event,{id:file.id})"
-             (dragstart)="begin($event,file.id)" (dragend)="end()" (auxclick)="$event.button===1 && closeTab.emit(file.id)">
-          <button role="tab" draggable="true" [attr.aria-selected]="file.id === workspace.activeId()"
-                  [title]="(file.path || file.name)+' · Drag to the main tab row'" (click)="workspace.activate(file.id)">
+             (auxclick)="$event.button===1 && closeTab.emit(file.id)">
+          <button role="tab" [attr.aria-selected]="file.id === workspace.activeId()"
+                  [title]="(file.path || file.name)+' · Drag to the main tab row'" (pointerdown)="begin($event,file.id,file.name)" (click)="activate(file.id)">
             <jp-icon name="file"/><span>{{file.name}}</span>
           </button>
           <button class="promote" title="Move to main tabs" [attr.aria-label]="'Move '+file.name+' to main tabs'"

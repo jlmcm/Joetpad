@@ -11,26 +11,33 @@ const code = {name:'Source code',extensions:['cs','js','py','ts','tsx','jsx','cs
 const any = {name:'All files',extensions:['*']};
 
 class Documents {
-  #known = new Set();
-  folders = new Folders(path.join(app.getPath('userData'),'open-folders.json'));
-  #recent = [];
+  static shared = {
+    known:new Set(), recent:[], folders:null,
+  };
   #listPath = path.join(app.getPath('userData'),'recent.json');
+  folders = Documents.shared.folders ??= new Folders(path.join(app.getPath('userData'),'open-folders.json'));
   constructor(window) {
     this.window = window;
     this.opener = new FileOpener(window,dialog,shell);
   }
   async init() {
-    await this.folders.init();
-    try { this.#recent = JSON.parse(await fs.readFile(this.#listPath,'utf8')); }
-    catch { this.#recent = []; }
-    this.#recent.forEach(file => this.#known.add(file));
+    Documents.shared.loaded ??= this.#load();
+    return Documents.shared.loaded;
   }
-  recent() { return this.#recent; }
+  async #load() {
+    await this.folders.init();
+    try {
+      const recent = JSON.parse(await fs.readFile(this.#listPath,'utf8'));
+      if (Array.isArray(recent)) Documents.shared.recent = recent.filter(file=>typeof file==='string');
+    } catch {}
+    Documents.shared.recent.forEach(file => Documents.shared.known.add(file));
+  }
+  recent() { return Documents.shared.recent; }
 
   async remember(file) {
-    this.#known.add(file);
-    this.#recent = [file,...this.#recent.filter(x=>x!==file)].slice(0,12);
-    await fs.writeFile(this.#listPath,JSON.stringify(this.#recent)).catch(()=>{});
+    Documents.shared.known.add(file);
+    Documents.shared.recent = [file,...Documents.shared.recent.filter(x=>x!==file)].slice(0,12);
+    await fs.writeFile(this.#listPath,JSON.stringify(Documents.shared.recent)).catch(()=>{});
     app.addRecentDocument(file);
   }
 
@@ -51,7 +58,7 @@ class Documents {
   }
 
   async open(file,intent) {
-    if (file && !this.#known.has(file)) throw Error('Use Open to select this file.');
+    if (file && !Documents.shared.known.has(file)) throw Error('Use Open to select this file.');
     const paths = file ? [file] : (await dialog.showOpenDialog(this.window,{
       filters:[any,{name:'Markdown and text',extensions:[...markdown.extensions,...plain.extensions]},code],
       properties:['openFile','multiSelections'],
@@ -83,7 +90,7 @@ class Documents {
 
   async save(note, saveAs, codeText) {
     let file = note.path;
-    if (!saveAs && file && this.#known.has(file)) {
+    if (!saveAs && file && Documents.shared.known.has(file)) {
       const current = await fs.readFile(file).catch(error => {
         if (error.code!=='ENOENT') throw error;
         return null;
@@ -98,12 +105,12 @@ class Documents {
         saveAs = choice.response===0;
       }
     }
-    if (saveAs || !file || !this.#known.has(file)) {
+    if (saveAs || !file || !Documents.shared.known.has(file)) {
       const embedded = /<img src="data:image\//i.test(note.markdown);
       const text = (note.mode==='plain' || /\.(txt|log)$/i.test(file || '')) && !embedded;
       const convert = embedded && file && !/\.(md|markdown|mdown)$/i.test(file);
       const target = await dialog.showSaveDialog(this.window,{
-        defaultPath: this.#known.has(file)
+        defaultPath: Documents.shared.known.has(file)
           ? (convert ? path.join(path.dirname(file),path.parse(file).name+'.md') : file)
           : path.basename(note.name) + (text?'.txt':'.md'),
         filters:[any,markdown,plain,code], properties:['showOverwriteConfirmation'],

@@ -17,6 +17,12 @@
 - Notes start at the left edge and wrap to the window. **Page view** on the right of the top bar centers the writing area. Printing uses US Letter paper with one-inch margins.
 - The sidebar button beside Save hides or restores the folder tree.
 
+## Move tabs between windows
+
+Drag a tab outside Joetpad and release it to open another window. You can also drag down into the document area when the window is maximized. To bring it back, drag the tab onto the other window's tab row and release at the blue line. Press **Esc** before releasing to cancel. Right-click a file tab for **Move to new window**.
+
+You can move a standalone note, a single file from the sidebar's tab row, or a whole folder with its open files. Unsaved text, images and the current view travel with the tab. Undo history starts over in the receiving window. Drag within the same tab row to reorder tabs without losing undo history.
+
 ## Preview HTML
 
 HTML files open in **Code**. Choose **View** to render your current edits, then **Code** to keep editing. **Settings → Open HTML files in** changes the default for future tabs. Both .html and .htm are supported. The in-app preview displays static markup, inline CSS and embedded images. It blocks scripts, external assets and navigation. Use **Open with Windows** to open the saved page in your default browser.

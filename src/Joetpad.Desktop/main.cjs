@@ -1,37 +1,60 @@
-const {app,nativeTheme,BrowserWindow,Menu,clipboard,ClipboardItem,dialog,ipcMain,shell} = require('electron');
+const {app,nativeTheme,BrowserWindow,Menu,clipboard,ClipboardItem,dialog,screen,shell} = require('electron');
 const path = require('node:path');
 const fs = require('node:fs');
 const {startApi} = require('./api-process.cjs');
 const {copyPng} = require('./image-clipboard.cjs');
+const {TabWindows,windowBounds} = require('./tab-windows.cjs');
 const {Documents} = require('./documents.cjs');
 
 app.setName('Joetpad');
 app.setAppUserModelId('Joetpad.Editor');
-let win, api, docs, quitting=false;
+const windows=new TabWindows(createWindow);
+let userData,settings,preferences='{}';
 const colors = dark => ({color:dark?'#10151e':'#e8eff9',symbolColor:dark?'#f6f6f6':'#1c2636',height:44});
 if (!app.requestSingleInstanceLock()) app.quit();
 else {
-  app.on('second-instance',()=>{ if (win?.isMinimized()) win.restore(); win?.focus(); });
+  app.on('second-instance',()=>{ const win=[...windows.items].at(-1)?.win; if (win?.isMinimized()) win.restore(); win?.focus(); });
   app.whenReady().then(start).catch(e=>{dialog.showErrorBox('Joetpad could not start',e.message);app.quit();});
 }
-app.on('before-quit',()=>api?.stop());
 app.on('window-all-closed',()=>app.quit());
 
 async function start() {
   Menu.setApplicationMenu(null);
-  const userData=app.getPath('userData');
-  const settings=path.join(userData,'preferences.json');
-  let preferences='{}';
+  userData=app.getPath('userData');
+  settings=path.join(userData,'preferences.json');
   try { preferences=fs.readFileSync(settings,'utf8'); JSON.parse(preferences); } catch { preferences='{}'; }
+  await createWindow();
+  const directory=path.join(userData,'Windows');
+  if (!fs.existsSync(directory)) return;
+  for (const id of fs.readdirSync(directory)) {
+    if (!/^[a-f0-9-]{36}$/i.test(id)) continue;
+    const file=path.join(directory,id,'workspace.json');
+    if (!fs.existsSync(file)) continue;
+    try {
+      const state=JSON.parse(fs.readFileSync(file,'utf8'));
+      if (state.documents?.length || state.folders?.length) await createWindow(id);
+    } catch (error) {
+      dialog.showErrorBox('Could not restore a Joetpad window',error.message);
+    }
+  }
+}
+
+async function createWindow(id,point,receiving=false) {
   const theme = JSON.parse(preferences).theme;
   const dark = theme==='dark' || ((!theme || theme==='system') && nativeTheme.shouldUseDarkColors);
-  api=startApi(path.join(__dirname,'api'),path.join(userData,'Recovery'));
-  const base=await api.ready;
-  win=new BrowserWindow({
+  const recovery=id ? path.join(userData,'Windows',id) : path.join(userData,'Recovery');
+  const api=startApi(path.join(__dirname,'api'),recovery);
+  let base;
+  try { base=await api.ready; }
+  catch (error) { api.stop(); throw error; }
+  const partition='joetpad-'+(id || 'home');
+  let quitting=false;
+  const win=new BrowserWindow({
     title:'Joetpad',width:1140,height:790,minWidth:710,minHeight:480,
+    ...(point ? windowBounds(point,screen.getDisplayNearestPoint({x:Math.round(point.x),y:Math.round(point.y)}).workArea) : {}),
     show:false,backgroundColor:dark?'#272727':'#ffffff',icon:path.join(__dirname,'joetpad.ico'),
     titleBarStyle:'hidden',titleBarOverlay:colors(dark),
-    webPreferences:{preload:path.join(__dirname,'preload.cjs'),nodeIntegration:false,
+    webPreferences:{partition,additionalArguments:id?['--joetpad-detached']:[],preload:path.join(__dirname,'preload.cjs'),nodeIntegration:false,
       contextIsolation:true,sandbox:true,spellcheck:true,webSecurity:true},
   });
   const web=win.webContents;
@@ -47,15 +70,17 @@ async function start() {
     contents.on('will-attach-webview',event=>event.preventDefault());
   }
   secure(web);
-  docs=new Documents(win);
+  win.once('closed',()=>api.stop());
+  const docs=new Documents(win);
   await docs.init();
   let markdown = false;
   const trusted = event => event.sender===web && event.senderFrame===web.mainFrame &&
     event.senderFrame.url===base+'/';
-  const handle=(channel,fn)=>ipcMain.handle(channel,(event,...args)=>{
+  const handle=(channel,fn)=>web.ipc.handle(channel,(event,...args)=>{
     if (!trusted(event)) throw Error('Untrusted window.');
     return fn(...args);
   });
+  const record=windows.attach(win,handle);
   handle('folder-pick',()=>docs.chooseFolder());
   handle('folder-list',(root,parts)=>docs.folders.list(root,parts));
   handle('folder-read',(root,parts,intent)=>docs.openFromFolder(root,parts,intent));
@@ -76,8 +101,8 @@ async function start() {
       buttons:['Save','Don’t save','Cancel'],defaultId:0,cancelId:2,type:'question'});
     return ['save','discard','cancel'][result.response];
   });
-  ipcMain.on('preferences',event=>{event.returnValue=trusted(event)?preferences:'{}';});
-  ipcMain.on('command',(event,action)=>{
+  web.ipc.on('preferences',event=>{event.returnValue=trusted(event)?preferences:'{}';});
+  web.ipc.on('command',(event,action)=>{
     if (!trusted(event) || typeof action!=='string') return;
     if (action==='markdown-on'||action==='markdown-off') markdown=action==='markdown-on';
     else if (['copy','cut','paste','selectAll','pasteAndMatchStyle'].includes(action)) web[action]();
@@ -98,13 +123,15 @@ async function start() {
           JSON.parse(next);
           fs.writeFileSync(settings,next);
           preferences = next;
+          for (const other of windows.items)
+            if (other.win!==win && other.ready) other.win.webContents.send('preferences-changed',next);
         } catch (error) { console.error('Could not save preferences', error.message); }
       }
     } else if (/^link:https?:\/\//i.test(action) || /^link:mailto:/i.test(action)) {
       void shell.openExternal(action.slice(5));
     } else if (action==='swagger') {
       const inspector=new BrowserWindow({parent:win,width:960,height:750,title:'Joetpad API',
-        webPreferences:{sandbox:true,nodeIntegration:false,contextIsolation:true}});
+        webPreferences:{partition,sandbox:true,nodeIntegration:false,contextIsolation:true}});
       secure(inspector.webContents);
       void inspector.loadURL(base+'/swagger/index.html');
     }
@@ -122,6 +149,8 @@ async function start() {
   win.on('close',event=>{
     if (!quitting && !web.isCrashed()) { event.preventDefault();web.send('action','exit'); }
   });
-  win.once('ready-to-show',()=>win.show());
-  await win.loadURL(base+'/');
+  win.once('ready-to-show',()=>{ if (!receiving) win.show(); });
+  try { await win.loadURL(base+'/'); }
+  catch (error) { win.destroy(); throw error; }
+  return record;
 }

@@ -34,6 +34,7 @@ async function main() {
     console.log('PASS edge-to-edge writing and optional Letter margins');
     await require('./folders.cjs').checkFolders(app,page,root);
     await require('./html.cjs').checkHtml(app,page,root);
+    await require('./window-tabs.cjs').checkWindows(app,page);
     await rich.waitFor();
     const example = [
       '# Weekend project',

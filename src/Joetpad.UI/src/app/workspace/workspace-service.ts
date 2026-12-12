@@ -1,5 +1,5 @@
 import { Injectable, computed, inject, signal } from '@angular/core';
-import { mainTabs, ownerOf, promoteFile, withoutChild } from './tab-layout';
+import { captureTab, extractTab, placeTab, type TabBundle, type Layout, type DropPoint, mainTabs, ownerOf, promoteFile, withoutChild } from './tab-layout';
 import { blank, Note, FolderTab, supportsMarkdown, openingMode, isHtml } from './document';
 import { WorkspaceApi } from './workspace-api';
 import { Desktop, type RawPage, type OpenIntent } from './desktop';
@@ -99,7 +99,7 @@ export class WorkspaceService {
       while (this.committed < this.change) {
         const version = this.change;
         this.revision = await this.api.save({
-          revision: this.revision, activeId: this.activeId(), documents: this.tabs(), folders:this.folders(),
+          revision: this.revision, activeId: this.mainTabs().length ? this.activeId() : null, documents: this.tabs(), folders:this.folders(),
         });
         this.committed = version;
       }
@@ -319,7 +319,76 @@ export class WorkspaceService {
     } finally { this.closing = false; }
   }
 
+  readonly moving = signal(false);
+  private layout():Layout { return {notes:this.tabs(),folders:this.folders()}; }
+  private apply(layout:Layout,id:string) {
+    this.folders.set(layout.folders);
+    this.tabs.set(layout.notes);
+    this.activate(id);
+    this.schedule();
+  }
+
+  reposition(id:string,index:number) {
+    if (this.moving()) return;
+    const layout = this.layout();
+    const tab = captureTab(layout,id,this.previewsById());
+    this.apply(placeTab(extractTab(layout,tab),tab,index),id);
+  }
+
+  private get busy() { return this.moving() || this.saving || this.closing || !!this.preview(); }
+
+  async acceptTab(tab:TabBundle,index:number,fresh:boolean) {
+    if (this.busy || !this.loaded) throw Error('The other window is busy. Try again.');
+    const old = this.layout();
+    const active = this.activeId();
+    const before = this.previewsById();
+    const next = placeTab(fresh ? {notes:[],folders:[]} : old,tab,index);
+    this.moving.set(true);
+    try {
+      this.ui.panel.set('');
+      this.fileMenu.set(null);
+      this.previewsById.set(new Set([...before,...tab.previews]));
+      this.apply(next,tab.id);
+      if (!await this.flush()) {
+        this.previewsById.set(before);
+        this.apply(old,active);
+        throw Error('Could not back up the tab in the other window.');
+      }
+    } finally { this.moving.set(false); }
+  }
+
+  async moveToWindow(id:string,point:DropPoint|null = null) {
+    const bridge = this.desktop.bridge;
+    if (this.busy || !bridge) return;
+    this.fileMenu.set(null);
+    this.moving.set(true);
+    try {
+      if (!await this.flush()) throw Error('Back up your work before moving tabs.');
+      const layout = this.layout();
+      const tab = captureTab(layout,id,this.previewsById());
+      const main = this.mainTabs();
+      const index = main.findIndex(t=>t.id===id);
+      const owner = ownerOf(layout.folders,id);
+      const wasActive = id===this.activeMainId() || id===this.activeId();
+      // The receiver acknowledges only after its own recovery file is durable.
+      await bridge.moveTab(tab,point);
+      if (layout.notes!==this.tabs() || layout.folders!==this.folders())
+        throw Error('This window changed during the move. Both copies were kept.');
+      const left = extractTab(layout,tab);
+      const rest = mainTabs(left.notes,left.folders);
+      const next = index<0 ? owner?.id : rest[Math.min(index,rest.length-1)]?.id;
+      this.apply(left,wasActive && next ? next : this.activeId());
+      for (const preview of tab.previews) this.setHtmlView(false,preview);
+      if (!rest.length && !bridge.detached) this.create();
+      const saved = await this.flush();
+      if (saved && !rest.length && bridge.detached) bridge.command('quit');
+      else if (!this.mainTabs().length) this.create();
+    } catch (error) { this.ui.error(error); }
+    finally { this.moving.set(false); }
+  }
+
   async exit() {
+    if (this.moving()) return;
     if (!this.ready()) return;
     if (!this.ui.prefs().restore || !await this.flush()) {
       if (!await this.confirm(this.tabs())) return;

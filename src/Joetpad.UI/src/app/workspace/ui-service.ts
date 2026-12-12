@@ -20,6 +20,7 @@ export class UiService {
   private timer = 0;
 
   constructor() {
+    window.joetpad?.onPreferences(json=>this.prefs.set({...defaults,...JSON.parse(json)}));
     matchMedia('(prefers-color-scheme: dark)').addEventListener('change', e => this.systemDark.set(e.matches));
     effect(() => {
       const p = this.prefs();

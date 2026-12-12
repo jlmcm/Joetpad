@@ -2,6 +2,9 @@
   <div class="overlay" (pointerdown)="workspace.fileMenu.set(null)" (contextmenu)="$event.preventDefault()"></div>
   <section class="popup" role="menu" aria-label="File actions" [style.--x]="menu.x+'px'" [style.--y]="menu.y+'px'">
     <button role="menuitem" (click)="workspace.fileAction('raw')"><jp-icon name="code"/>View raw data</button>
+    @if ('id' in menu.target) {
+      <button role="menuitem" (click)="workspace.moveToWindow(menu.target.id)"><jp-icon name="promote"/>Move to new window</button>
+    }
     @if (menu.saved) {
       <button role="menuitem" (click)="workspace.fileAction('external')"><jp-icon name="folder"/>Open with Windows</button>
     }

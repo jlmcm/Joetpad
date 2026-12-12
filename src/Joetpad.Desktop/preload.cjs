@@ -1,5 +1,13 @@
 const {contextBridge,ipcRenderer} = require('electron');
 contextBridge.exposeInMainWorld('joetpad', {
+  detached: process.argv.includes('--joetpad-detached'),
+  ready: () => ipcRenderer.invoke('tabs-ready'),
+  hoverTab: point => ipcRenderer.invoke('tab-hover',point),
+  onTabHover: fn => ipcRenderer.on('tab-hover',(_,point)=>fn(point)),
+  moveTab: (tab,point) => ipcRenderer.invoke('tab-move',tab,point),
+  onTab: fn => ipcRenderer.on('receive-tab',(_,token,tab,point)=>fn(token,tab,point)),
+  answerTab: (token,error) => ipcRenderer.invoke('tab-answer',token,error),
+  onPreferences: fn => ipcRenderer.on('preferences-changed',(_,json)=>fn(json)),
   preferences: ipcRenderer.sendSync('preferences'),
   chooseFolder: () => ipcRenderer.invoke('folder-pick'),
   listFolder: (root,parts) => ipcRenderer.invoke('folder-list',root,parts),

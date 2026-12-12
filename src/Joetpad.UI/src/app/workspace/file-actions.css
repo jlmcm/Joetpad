@@ -1,5 +1,5 @@
 :host{display:contents}
-.popup{width:211px;padding:5px;left:clamp(4px,var(--x),calc(100vw - 215px));top:clamp(45px,var(--y),calc(100vh - 84px))}
+.popup{width:211px;padding:5px;left:clamp(4px,var(--x),calc(100vw - 215px));top:clamp(45px,var(--y),calc(100vh - 120px))}
 .popup button{display:flex;width:100%;justify-content:flex-start;gap:10px;padding-inline:12px;height:34px}
 dialog{width:min(820px,95vw);overflow:hidden;border:1px solid var(--border);border-radius:10px;padding:0;background:var(--surface);color:var(--ink)}
 dialog::backdrop{background:#0e192655}

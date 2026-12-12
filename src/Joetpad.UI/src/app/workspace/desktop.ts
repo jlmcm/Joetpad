@@ -1,3 +1,4 @@
+import type { DropPoint, TabBundle } from './tab-layout';
 import { Injectable } from '@angular/core';
 import { codeForFile } from '../editor/markdown';
 import { Note, FolderLocation, FolderEntry } from './document';
@@ -15,6 +16,14 @@ export type OpenResult = Note | RawPage;
 
 export interface DesktopBridge {
   preferences?: string;
+  detached: boolean;
+  ready(): void;
+  hoverTab(point: DropPoint | null): void;
+  onTabHover(callback: (point:DropPoint|null)=>void): void;
+  moveTab(tab: TabBundle, point: DropPoint|null): Promise<void>;
+  onTab(callback: (token:string,tab:TabBundle,point:DropPoint|null)=>void): void;
+  answerTab(token:string, error:string): void;
+  onPreferences(callback: (json:string)=>void): void;
   chooseFolder(): Promise<FolderLocation | null>;
   listFolder(root: string, parts: string[]): Promise<FolderEntry[]>;
   readFolderFile(root: string, parts: string[], intent: OpenIntent): Promise<OpenResult | null>;

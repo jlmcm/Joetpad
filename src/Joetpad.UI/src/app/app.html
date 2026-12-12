@@ -1,4 +1,5 @@
 @if (workspace.ready()) {
+  @if(workspace.moving()) { <div class="transfer-shield" role="status" aria-label="Moving tab"></div> }
   <jp-file-actions/>
   <jp-app-bar (action)="run($event)"/>
   <div class="workspace" [class.standalone]="!workspace.activeFolder() || workspace.sidebarHidden()">

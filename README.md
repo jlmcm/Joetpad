@@ -1,30 +1,30 @@
 <p align="center">
   <img src="src/Joetpad.UI/public/joetpad.svg" width="76" height="76" alt="">
 </p>
-<h1 align="center">Joetpad</h1>
+<h1 align="center">Joetpad 01.01.00</h1>
 <p align="center">Take notes, paste screenshots, and edit code in one Windows app.</p>
 <p align="center">
-  <a href="https://github.com/jlmcm/Joetpad/releases/latest/download/Joetpad-Setup.exe"><img src="docs/download-windows.svg" width="274" alt="Download Joetpad for Windows"></a>
+  <a href="https://github.com/jlmcm/Joetpad/actions/runs/48915515066/artifacts/16589404249"><img src="docs/download-windows.svg" width="274" alt="Download Joetpad 01.01.00 for Windows (ZIP)"></a>
 </p>
 <p align="center">
-  <a href="https://github.com/jlmcm/Joetpad/releases/latest">Release notes</a> ·
-  <a href="https://github.com/jlmcm/Joetpad/releases/latest/download/Joetpad-Setup.exe.sha256">SHA-256 checksum</a> ·
-  <a href="https://github.com/jlmcm/Joetpad/archive/refs/heads/main.zip">Source code</a>
+  <a href="https://github.com/jlmcm/Joetpad/actions/runs/48915515066">Windows test results</a> ·
+  <a href="https://github.com/jlmcm/Joetpad/archive/refs/heads/01.01.00.zip">Source code</a> ·
+  <a href="https://github.com/jlmcm/Joetpad/releases/tag/v1.0.8">Original release</a>
 </p>
 
-## Install Joetpad
+## Install the folder version
 
-Download [Joetpad-Setup.exe](https://github.com/jlmcm/Joetpad/releases/latest/download/Joetpad-Setup.exe) and run it on 64-bit Windows. Setup includes the .NET runtime. It can add a desktop shortcut and optionally copy the Visual Studio solution to a new **Joetpad** folder on your desktop.
+1. Sign in to GitHub and download [Joetpad-Windows.zip](https://github.com/jlmcm/Joetpad/actions/runs/48915515066/artifacts/16589404249).
+2. Extract the ZIP and run **Joetpad-Setup.exe** on 64-bit Windows. Setup includes the .NET runtime.
+3. Keep the desktop shortcut selected. To get the Visual Studio solution too, select **Copy the Visual Studio project to the Joetpad folder on my desktop**. Setup offers this only if the folder does not already exist.
 
-This installer is unsigned. Windows may show an unknown publisher warning. The release includes a SHA-256 checksum for verifying the download.
+The installer is unsigned. Windows may show an unknown publisher warning. The ZIP includes the installer’s SHA-256 checksum and two screenshots, **Folders.png** and **Joetpad.png**.
 
-![Joetpad editing a formatted note with a syntax-highlighted code snippet](https://github.com/jlmcm/Joetpad/releases/latest/download/Joetpad.png)
+This [tested build](https://github.com/jlmcm/Joetpad/commit/dcf13ad7d5e6acf004efa4533fd0f8ccbf0af91f) is available through GitHub Actions until March 11, 2027, U.S. Central time. The source remains on this branch. You can also build it using the instructions below.
 
 ## Open a folder in its own tab
 
 Choose **File → Open folder**, click the folder beside the **+**, or press **Ctrl+Shift+O**. Each folder has a file tree on the left and its own row of open files underneath the main tabs.
-
-![Joetpad with standalone files, two folder tabs, a file tree and a second row of tabs](https://github.com/jlmcm/Joetpad/releases/latest/download/Folders.png)
 
 - Expand subfolders as needed. Click a file to edit it. If the file is already open, Joetpad takes you to its existing tab.
 - Select a standalone file to hide the tree and second row. Select a folder again to return to its last active document.

@@ -24,7 +24,7 @@
       @for (file of workspace.childTabs(); track file.id) {
         <div class="tab" [class.active]="file.id === workspace.activeId()" draggable="true"
              (dragstart)="begin($event,file.id)" (dragend)="end()" (auxclick)="$event.button===1 && closeTab.emit(file.id)">
-          <button role="tab" [attr.aria-selected]="file.id === workspace.activeId()"
+          <button role="tab" draggable="true" [attr.aria-selected]="file.id === workspace.activeId()"
                   [title]="(file.path || file.name)+' · Drag to the main tab row'" (click)="workspace.activate(file.id)">
             <jp-icon name="file"/><span>{{file.name}}</span>
           </button>

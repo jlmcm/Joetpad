@@ -21,6 +21,8 @@ async function main() {
     const source = page.locator('.cm-content:visible');
     const toggle = page.locator('.mode-toggle');
     await rich.waitFor();
+    await require('./folders.cjs').checkFolders(app,page,root);
+    await rich.waitFor();
     const example = [
       '# Weekend project',
       'Keep the **first version** simple. One command should create a note with today’s date.',

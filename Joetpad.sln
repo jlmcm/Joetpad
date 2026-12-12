@@ -22,6 +22,7 @@ Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "Solution Items", "Solution 
 		Directory.Build.props = Directory.Build.props
 		README.md = README.md
 		docs\download-windows.svg = docs\download-windows.svg
+		tests\windows\folders.cjs = tests\windows\folders.cjs
 		tests\windows\editor.cjs = tests\windows\editor.cjs
 		tests\windows\package.json = tests\windows\package.json
 		tests\windows\package-lock.json = tests\windows\package-lock.json

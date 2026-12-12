@@ -15,7 +15,7 @@ button,.tabs{-webkit-app-region:no-drag}.tab{display:flex;align-items:center;max
 .children{height:37px;display:flex;overflow:auto;scrollbar-width:thin;align-items:center;padding:0 10px;gap:3px;background:var(--bar);border-bottom:1px solid var(--border)}
 .children .tab{flex:none;height:30px;min-width:141px;width:auto;max-width:234px;padding:0 4px;border-radius:5px;color:var(--muted)}
 .children .tab.active{background:var(--tint);color:var(--ink);box-shadow:none}
-.children .tab [role=tab]{cursor:grab;font-size:12.5px;height:28px;padding:0 6px}
+.children .tab [role=tab]{cursor:grab;-webkit-user-drag:element;font-size:12.5px;height:28px;padding:0 6px}
 .children .tab button:not([role=tab]){min-width:22px;height:22px;width:22px;padding:0;--icon:13px}
 .children .promote{opacity:0}
 .children .tab:is(:hover,:focus-within) .promote{opacity:1}

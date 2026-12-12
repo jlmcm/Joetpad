@@ -41,6 +41,7 @@ export class App {
     });
     effect(() => {
       this.workspace.activeId();
+      this.workspace.activeMainId();
       requestAnimationFrame(() => {
         document.querySelectorAll('jp-tabs [aria-selected=true]').forEach(tab => tab.scrollIntoView({block:'nearest',inline:'nearest'}));
         this.editor()?.focus();

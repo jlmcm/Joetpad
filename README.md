@@ -1,26 +1,31 @@
 <p align="center">
   <img src="src/Joetpad.UI/public/joetpad.svg" width="76" height="76" alt="">
 </p>
-<h1 align="center">Joetpad 01.01.00</h1>
+<h1 align="center">Joetpad 01.02.00</h1>
 <p align="center">Take notes, paste screenshots, and edit code in one Windows app.</p>
 <p align="center">
-  <a href="https://github.com/jlmcm/Joetpad/actions/runs/48915515066/artifacts/16589404249"><img src="docs/download-windows.svg" width="274" alt="Download Joetpad 01.01.00 for Windows (ZIP)"></a>
+  <a href="https://github.com/jlmcm/Joetpad/actions?query=branch%3A01.02.00">Windows builds for 01.02.00</a>
 </p>
 <p align="center">
-  <a href="https://github.com/jlmcm/Joetpad/actions/runs/48915515066">Windows test results</a> ·
-  <a href="https://github.com/jlmcm/Joetpad/archive/refs/heads/01.01.00.zip">Source code</a> ·
+  <a href="https://github.com/jlmcm/Joetpad/archive/refs/heads/01.02.00.zip">Source code</a> ·
   <a href="https://github.com/jlmcm/Joetpad/releases/tag/v1.0.8">Original release</a>
 </p>
 
-## Install the folder version
+## New in 01.02.00
 
-1. Sign in to GitHub and download [Joetpad-Windows.zip](https://github.com/jlmcm/Joetpad/actions/runs/48915515066/artifacts/16589404249).
-2. Extract the ZIP and run **Joetpad-Setup.exe** on 64-bit Windows. Setup includes the .NET runtime.
-3. Keep the desktop shortcut selected. To get the Visual Studio solution too, select **Copy the Visual Studio project to the Joetpad folder on my desktop**. Setup offers this only if the folder does not already exist.
+- File, Edit, View, Save, Find and Settings stay above the tabs. The formatting bar appears over the editor for Markdown notes. Text and code files use the full editor height.
+- Notes start at the left edge and wrap to the window. **Page view** on the right of the top bar centers the writing area. Printing uses US Letter paper with one-inch margins.
+- The sidebar button beside Save hides or restores the folder tree.
 
-The installer is unsigned. Windows may show an unknown publisher warning. The ZIP includes the installer’s SHA-256 checksum and two screenshots, **Folders.png** and **Joetpad.png**.
+## Open files and inspect raw data
 
-This [tested build](https://github.com/jlmcm/Joetpad/commit/dcf13ad7d5e6acf004efa4533fd0f8ccbf0af91f) is available through GitHub Actions until March 11, 2027, U.S. Central time. The source remains on this branch. You can also build it using the instructions below.
+Click an SVG to open it in the default Windows app. To edit the XML instead, right-click the file in the sidebar and choose **View raw data**. On an open tab, the same action shows the current text, including unsaved edits.
+
+For a picture, PDF or another unsupported document, choose **Open in default app**, **View raw data** or **Cancel**. Binary files and files over 64 MiB have a read-only, paged hexadecimal view with printable characters beside each row. Programs, shortcuts, scripts and unrecognized file associations are revealed in File Explorer instead of being launched.
+
+## Install on Windows
+
+Select the matching successful **Release Joetpad 01.02.00** run above and download **Joetpad-Windows** from Artifacts while signed in. Extract the ZIP and run **Joetpad-Setup.exe** on 64-bit Windows. The unsigned installer includes .NET and offers a Visual Studio solution. Windows may show an unknown publisher warning.
 
 ## Open a folder in its own tab
 

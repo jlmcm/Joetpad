@@ -5,8 +5,10 @@ const languages = require('node:fs').existsSync(path.join(__dirname,'languages.j
   ? require('./languages.json') : require('../Joetpad.UI/src/app/editor/languages.json');
 const extensions = new Set(Object.entries(languages).flatMap(([name, values]) => [name, ...values.slice(1)]));
 const isSourceFile = file => extensions.has(path.extname(file).slice(1).toLowerCase());
+const isMarkdown = file => /\.(md|markdown|mdown)$/i.test(file);
 function forSave(file, note, codeText) {
-  if (!isSourceFile(file)) return note;
+  if (isMarkdown(file)) return note;
+  if (!isSourceFile(file)) return {...note,mode:'plain'};
   return {...note,mode:'plain',markdown:typeof codeText === 'string' ? codeText : note.markdown};
 }
 
@@ -34,7 +36,7 @@ function decode(file, bytes) {
   const lineEnding = markdown.includes('\r\n') ? 'CRLF' : markdown.includes('\r') ? 'CR' : 'LF';
   return {
     id:crypto.randomUUID(),name:path.basename(file),path:file,dirty:false,fingerprint:fingerprint(bytes),
-    markdown:markdown.replace(/\r\n?/g,'\n'), mode:isSourceFile(file) ? 'plain' : 'write',
+    markdown:markdown.replace(/\r\n?/g,'\n'), mode:isMarkdown(file) ? 'write' : 'plain',
     encoding,lineEnding,
   };
 }

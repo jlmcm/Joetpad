@@ -1,0 +1,25 @@
+@if (workspace.fileMenu(); as menu) {
+  <div class="overlay" (pointerdown)="workspace.fileMenu.set(null)" (contextmenu)="$event.preventDefault()"></div>
+  <section class="popup" role="menu" aria-label="File actions" [style.--x]="menu.x+'px'" [style.--y]="menu.y+'px'">
+    <button role="menuitem" (click)="workspace.fileAction('raw')"><jp-icon name="code"/>View raw data</button>
+    @if (menu.saved) {
+      <button role="menuitem" (click)="workspace.fileAction('external')"><jp-icon name="folder"/>Open with Windows</button>
+    }
+  </section>
+}
+@if (workspace.preview(); as page) {
+  <dialog #dialog aria-label="Raw data" (cancel)="$event.preventDefault(); workspace.closePreview()">
+    <header>
+      <strong>{{page.name}}</strong>
+      <span>Raw data · Read only</span>
+      <button title="Close raw data" (click)="workspace.closePreview()"><jp-icon name="close"/></button>
+    </header>
+    <pre #dump tabindex="0">{{page.text || 'Empty file'}}</pre>
+    <footer>
+      <span>{{page.size.toLocaleString()}} bytes</span>
+      <button [disabled]="!page.index" (click)="workspace.changePage(page.index-1)">Previous</button>
+      <span>Page {{page.index + 1}} of {{page.pages}}</span>
+      <button [disabled]="page.index+1 >= page.pages" (click)="workspace.changePage(page.index+1)">Next</button>
+    </footer>
+  </dialog>
+}

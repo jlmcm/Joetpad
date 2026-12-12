@@ -2,7 +2,7 @@ import { computed, effect, Injectable, signal } from '@angular/core';
 
 const defaults = {
   theme: 'system', font: 'Segoe UI', style: 'Regular', formatting: true, opening:'tab', recentFiles:true, size: 17, zoom: 100, wrap: true, lineNumbers: false, spell: true,
-  status: true, center: true, restore: true, direction: 'auto',
+  status: true, pageView: false, restore: true, direction: 'auto',
 };
 type Preferences = typeof defaults;
 
@@ -10,6 +10,7 @@ type Preferences = typeof defaults;
 export class UiService {
   readonly prefs = signal<Preferences>(this.read());
   readonly menu = signal('');
+  readonly menuPosition = signal({x:0, y:0});
   readonly panel = signal('');
   readonly message = signal('');
   readonly recent = signal<string[]>([]);
@@ -45,7 +46,11 @@ export class UiService {
   zoom(delta: number) {
     this.set({zoom: delta === 0 ? 100 : Math.min(400, Math.max(30, this.prefs().zoom + delta))});
   }
-  toggle(menu: string) { this.menu.update(value => value === menu ? '' : menu); }
+  toggle(menu: string, trigger: HTMLElement) {
+    const {left,bottom} = trigger.getBoundingClientRect();
+    this.menuPosition.set({x:left,y:bottom+4});
+    this.menu.update(value => value === menu ? '' : menu);
+  }
   toast(message: string) {
     this.message.set(message);
     window.clearTimeout(this.timer);

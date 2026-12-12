@@ -1,0 +1,33 @@
+<header>
+  <div class="brand"><img src="joetpad.svg" alt="" draggable="false">Joetpad</div>
+  <nav aria-label="Main menu">
+    @for (name of groups; track name) {
+      <button #trigger aria-haspopup="menu" [attr.aria-expanded]="ui.menu()===name"
+              [class.on]="ui.menu()===name" (click)="ui.toggle(name,trigger)">{{name}}</button>
+    }
+  </nav>
+  <div class="actions">
+    @if (workspace.activeFolder()) {
+      <button [title]="workspace.sidebarHidden() ? 'Show folder sidebar' : 'Hide folder sidebar'"
+              [attr.aria-expanded]="!workspace.sidebarHidden()" (click)="toggleSidebar()"><jp-icon name="sidebar"/></button>
+    }
+    <button [disabled]="!workspace.hasDocument()" title="Save (Ctrl+S)" (click)="execute('save')"><jp-icon name="save"/></button>
+    <button [disabled]="!workspace.hasDocument()" title="Find (Ctrl+F)" (click)="execute('find')"><jp-icon name="find"/></button>
+    <button title="Page view (US Letter)" [attr.aria-pressed]="ui.prefs().pageView" [class.on]="ui.prefs().pageView"
+            (click)="execute('pageView')"><jp-icon name="page"/></button>
+    <button title="Settings" (click)="execute('settings')"><jp-icon name="settings"/></button>
+  </div>
+</header>
+@if (ui.menu()) {
+  <div class="overlay" (pointerdown)="ui.menu.set('')"></div>
+  <section [class]="'popup '+ui.menu()" role="menu" [style.--x]="ui.menuPosition().x+'px'" [style.--y]="ui.menuPosition().y+'px'">
+    @for (item of items();track $index) {
+      @if (item[0]) {
+        <button role="menuitem" [disabled]="item[0]==='empty'" (click)="execute(item[0])">
+          <span class="tick">@if(checked(item[0])) {<jp-icon name="check"/>}</span>
+          <span class="name">{{item[1]}}</span><small>{{item[2]}}</small>
+        </button>
+      } @else {<hr>}
+    }
+  </section>
+}

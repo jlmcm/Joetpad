@@ -1,5 +1,5 @@
 import { Compartment, EditorState, type Extension } from '@codemirror/state';
-import { Decoration, EditorView, keymap, lineNumbers, placeholder } from '@codemirror/view';
+import { Decoration, EditorView, keymap, lineNumbers } from '@codemirror/view';
 import { defaultKeymap, history, historyKeymap, indentWithTab, redo, undo, undoDepth, redoDepth } from '@codemirror/commands';
 import { highlight, type Language } from './syntax';
 
@@ -30,7 +30,6 @@ export class SourceView {
           if (update.docChanged || update.selectionSet) onUpdate(update.docChanged);
         }),
         EditorView.domEventHandlers({paste,drop}),
-        placeholder('Start typing or paste text.'),
     ];
     this.view = new EditorView({parent,extensions:this.extensions});
   }

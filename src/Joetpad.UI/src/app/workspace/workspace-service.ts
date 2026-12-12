@@ -1,10 +1,12 @@
 import { Injectable, computed, inject, signal } from '@angular/core';
-import { fileLanguage } from '../editor/syntax';
 import { mainTabs, ownerOf, promoteFile, withoutChild } from './tab-layout';
-import { blank, Note, FolderTab } from './document';
+import { blank, Note, FolderTab, supportsMarkdown, openingMode } from './document';
 import { WorkspaceApi } from './workspace-api';
-import { Desktop } from './desktop';
+import { Desktop, type RawPage, type OpenIntent } from './desktop';
 import { UiService } from './ui-service';
+
+type FileTarget = {id:string} | {folder:FolderTab; parts:string[]};
+interface FileMenu { x:number; y:number; target:FileTarget; saved:boolean }
 
 @Injectable({providedIn: 'root'})
 export class WorkspaceService {
@@ -25,7 +27,12 @@ export class WorkspaceService {
   private readonly empty = blank();
   readonly current = computed(() => this.tabs().find(tab => tab.id === this.activeId()) ??
     {...this.empty,name:this.activeFolder()?.name ?? 'Joetpad'});
+  readonly canFormat = computed(() => this.hasDocument() && supportsMarkdown(this.current().path));
   readonly ready = signal(false);
+  readonly fileMenu = signal<FileMenu | null>(null);
+  readonly previews = signal<RawPage[]>([]);
+  readonly preview = computed(() => this.previews()[0]);
+  readonly sidebarHidden = signal(false);
   readonly recoveryError = signal('');
   private revision = 0;
   private change = 0;
@@ -36,9 +43,7 @@ export class WorkspaceService {
   private saving = false;
 
   private forEditing(note: Note): Note {
-    if (fileLanguage(note.path) && !(note.dirty && note.mode === 'write' && note.markdown.includes('<img src="data:image/')))
-      return {...note,mode:'plain'};
-    return {...note, mode: this.ui.prefs().formatting || note.markdown.includes('<img src="data:image/') ? 'write' : 'plain'};
+    return {...note,mode:openingMode(note,this.ui.prefs().formatting)};
   }
 
   async load() {
@@ -104,6 +109,7 @@ export class WorkspaceService {
       if (folder && target !== folder.id && folder.selectedId !== target)
         this.folders.update(items => items.map(f => f.id === folder.id ? {...f,selectedId:target} : f));
       this.activeId.set(target);
+      this.fileMenu.set(null);
       this.ui.panel.set('');
       this.ui.menu.set('');
       if (persist) this.schedule();
@@ -120,6 +126,7 @@ export class WorkspaceService {
   async openFolder() {
     const selected = await this.desktop.chooseFolder();
     if (!selected) return;
+    this.sidebarHidden.set(false);
     const existing = this.folders().find(f => f.path.toLowerCase() === selected.path.toLowerCase());
     if (existing) {
       this.activate(existing.id);
@@ -131,12 +138,69 @@ export class WorkspaceService {
     this.folders.update(items => [...items,folder]);
     this.activate(folder.id);
   }
-  async openChild(folder: FolderTab, parts: string[]) {
+  showFileMenu(event: MouseEvent, target: FileTarget) {
+    event.preventDefault();
+    event.stopPropagation();
+    this.ui.menu.set('');
+    const saved = 'folder' in target || !!this.tabs().find(t=>t.id===target.id)?.path;
+    this.fileMenu.set({x:event.clientX,y:event.clientY,target,saved});
+  }
+
+  async fileAction(intent: 'raw' | 'external') {
+    const target = this.fileMenu()?.target;
+    this.fileMenu.set(null);
+    if (!target) return;
+    try {
+      if ('folder' in target) await this.openChild(target.folder,target.parts,intent);
+      else {
+        const note = this.tabs().find(t=>t.id===target.id);
+        if (note && intent==='raw') this.showSource(note);
+        else if (note?.path) await this.open(note.path,'external');
+      }
+    } catch (error) { this.ui.error(error); }
+  }
+
+  private showSource(note:Note) {
+    this.activate(note.id);
+    if (note.mode==='write') this.update({mode:'source'},note.id);
+  }
+
+  private showBytes(page:RawPage) {
+    this.previews.update(items=>[...items,page]);
+  }
+  async changePage(index:number) {
+    const current = this.preview();
+    if (!current) return;
+    try {
+      const page = await this.desktop.rawPage(current.token,index);
+      this.previews.update(items=>items.map(item=>item.token===page.token ? page : item));
+    } catch (error) { this.ui.error(error); }
+  }
+  closePreview() {
+    const page = this.preview();
+    if (page) {
+      this.previews.update(items=>items.slice(1));
+      void this.desktop.closeRaw(page.token).catch(error=>this.ui.error(error));
+    }
+  }
+
+  async openChild(folder: FolderTab, parts: string[], intent: OpenIntent = 'open') {
     const name = [...parts].join('\\');
     const path = folder.path.replace(/[\\/]+$/,'') + '\\' + name;
     const open = this.tabs().find(note => note.path?.toLowerCase() === path.toLowerCase());
-    if (open) { this.activate(open.id); return; }
-    const note = this.forEditing(await this.desktop.readFolderFile(folder.path,parts));
+    if (open && intent!=='external' && !(intent==='open' && /\.svgz?$/i.test(path))) {
+      if (intent==='raw') this.showSource(open);
+      else {
+        this.activate(open.id);
+        if (supportsMarkdown(path) && open.mode==='source' && this.ui.prefs().formatting)
+          this.update({mode:'write'},open.id);
+      }
+      return;
+    }
+    const result = await this.desktop.readFolderFile(folder.path,parts,intent);
+    if (!result) return;
+    if ('token' in result) { this.showBytes(result); return; }
+    const note = intent==='raw' ? result : this.forEditing(result);
     const parent = this.folders().find(item => item.id === folder.id);
     if (!parent) return;
     const duplicate = this.tabs().find(item => item.path?.toLowerCase() === note.path?.toLowerCase());
@@ -163,9 +227,10 @@ export class WorkspaceService {
     this.tabs.update(items => [...items, note]);
     this.activate(note.id);
   }
-  async open(path?: string) {
-    const files = await this.desktop.open(path);
+  async open(path?: string,intent:OpenIntent='open') {
+    const files = await this.desktop.open(path,intent);
     for (const opened of files) {
+      if ('token' in opened) { this.showBytes(opened); continue; }
       const file = this.forEditing(opened);
       const existing = this.tabs().find(tab => tab.path?.toLowerCase() === file.path?.toLowerCase());
       if (existing) this.activate(existing.id);
@@ -187,7 +252,9 @@ export class WorkspaceService {
       if (!saved) return false;
       const newest = this.tabs().find(tab => tab.id === original.id);
       const changed = newest?.markdown !== original.markdown;
-      this.update({...saved, markdown: changed && newest ? newest.markdown : saved.markdown, dirty: changed}, original.id);
+      const mode = !supportsMarkdown(saved.path) ? 'plain' :
+        original.mode === 'plain' ? openingMode(saved,this.ui.prefs().formatting) : original.mode;
+      this.update({...saved, mode, markdown: changed && newest ? newest.markdown : saved.markdown, dirty: changed}, original.id);
       this.ui.toast('Saved ' + saved.name);
       await this.refreshRecent();
       return !changed;

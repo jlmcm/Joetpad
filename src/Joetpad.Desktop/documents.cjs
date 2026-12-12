@@ -1,9 +1,10 @@
-const {dialog,app} = require('electron');
+const {FileOpener} = require('./file-opener.cjs');
+const {dialog,app,shell} = require('electron');
 const fs = require('node:fs/promises');
 const path = require('node:path');
 const {Folders} = require('./folders.cjs');
 const {randomUUID} = require('node:crypto');
-const {encode,decode,fingerprint,forSave} = require('./file-codec.cjs');
+const {encode,fingerprint,forSave} = require('./file-codec.cjs');
 const markdown = {name:'Markdown',extensions:['md','markdown','mdown']};
 const plain = {name:'Text documents',extensions:['txt','log']};
 const code = {name:'Source code',extensions:['cs','js','py','ts','tsx','jsx','css','html','json','sql','cpp','h','c','java','go','rs','ps1','rb','php','xml','yml','sh']};
@@ -14,7 +15,10 @@ class Documents {
   folders = new Folders(path.join(app.getPath('userData'),'open-folders.json'));
   #recent = [];
   #listPath = path.join(app.getPath('userData'),'recent.json');
-  constructor(window) { this.window = window; }
+  constructor(window) {
+    this.window = window;
+    this.opener = new FileOpener(window,dialog,shell);
+  }
   async init() {
     await this.folders.init();
     try { this.#recent = JSON.parse(await fs.readFile(this.#listPath,'utf8')); }
@@ -35,26 +39,32 @@ class Documents {
     return result.canceled || !result.filePaths.length ? null : this.folders.allow(result.filePaths[0]);
   }
 
-  async openFromFolder(root,parts) {
+  async openFromFolder(root,parts,intent) {
     const file = await this.folders.file(root,parts);
-    return this.#read(file);
+    return this.#read(file,intent);
   }
 
-  async #read(file) {
-    if ((await fs.stat(file)).size>64*1024*1024) throw Error('Select a text file smaller than 64 MB.');
-    const tab = decode(file,await fs.readFile(file));
-    await this.remember(file);
-    return tab;
+  async #read(file,intent) {
+    const item = await this.opener.open(file,intent);
+    if (item?.path) await this.remember(item.path);
+    return item;
   }
 
-  async open(file) {
+  async open(file,intent) {
     if (file && !this.#known.has(file)) throw Error('Use Open to select this file.');
     const paths = file ? [file] : (await dialog.showOpenDialog(this.window,{
       filters:[any,{name:'Markdown and text',extensions:[...markdown.extensions,...plain.extensions]},code],
       properties:['openFile','multiSelections'],
     })).filePaths;
     const tabs = [];
-    for (const item of paths) tabs.push(await this.#read(item));
+    for (const item of paths) {
+      try {
+        const result = await this.#read(item,intent);
+        if (result) tabs.push(result);
+      } catch (error) {
+        await dialog.showMessageBox(this.window,{type:'warning',message:'Could not read '+path.basename(item),detail:error.message});
+      }
+    }
     return tabs;
   }
 

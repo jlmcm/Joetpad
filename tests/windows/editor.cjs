@@ -21,6 +21,16 @@ async function main() {
     const source = page.locator('.cm-content:visible');
     const toggle = page.locator('.mode-toggle');
     await rich.waitFor();
+    const pageView = page.getByTitle('Page view (US Letter)');
+    assert.equal(await pageView.getAttribute('aria-pressed'),'false');
+    assert.equal(await rich.evaluate(el=>getComputedStyle(el).paddingLeft),'2px');
+    assert.equal(await rich.evaluate(el=>getComputedStyle(el.querySelector('p'),'::before').content),'none');
+    await pageView.click();
+    await page.locator('.viewport.paper').waitFor();
+    assert.equal(await rich.evaluate(el=>getComputedStyle(el).paddingLeft),'96px');
+    await pageView.click();
+    await page.locator('.viewport.paper').waitFor({state:'detached'});
+    console.log('PASS edge-to-edge writing and optional Letter margins');
     await require('./folders.cjs').checkFolders(app,page,root);
     await rich.waitFor();
     const example = [

@@ -10,6 +10,7 @@
     <button [style.padding-left.px]="8 + 15 * (row.parts.length-1)" [title]="row.key"
       [attr.aria-expanded]="row.directory ? row.expanded : null"
       [attr.aria-current]="!row.directory && selected() === row.key.toLowerCase() ? 'page' : null"
+      (contextmenu)="!row.directory && workspace.showFileMenu($event,{folder:folder(),parts:row.parts})"
       (click)="choose(row)">
       <span class="arrow" [class.expanded]="row.expanded">@if (row.directory) {<jp-icon name="chevron"/>}</span>
       <jp-icon [class.folder]="row.directory" [name]="row.directory ? 'folder' : 'file'"/>

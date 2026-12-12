@@ -1,0 +1,21 @@
+:host{display:block;flex:none}
+header,nav,.brand,.actions{display:flex;align-items:center}
+header{height:45px;background:var(--chrome);padding:0 151px 0 14px;-webkit-app-region:drag}
+.brand{gap:8px;font-size:15px;font-weight:620;letter-spacing:-.3px;margin-right:18px}
+.brand img{width:23px}
+nav,.actions{gap:2px;-webkit-app-region:no-drag}
+.actions{margin-left:auto;padding-right:10px;border-right:1px solid var(--border)}
+nav button{padding:0 11px}
+.actions button{width:34px}
+header button:hover{background:color-mix(in srgb,var(--ink) 8%,transparent)}
+.popup{
+  --w:258px;position:fixed;z-index:9;width:var(--w);
+  left:clamp(6px,var(--x),calc(100vw - var(--w) - 6px));top:var(--y);
+  max-height:calc(100vh - var(--y) - 8px);overflow:auto;padding:5px;
+}
+.popup.styles{--w:188px}.popup.grid{--w:210px}.popup.recent{--w:min(580px,90vw)}
+.popup button{width:100%;justify-content:flex-start;padding:0 10px 0 6px;font-size:13px;height:32px}
+.tick{width:18px;flex:none;--icon:14px}.name{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+small{margin-left:auto;color:var(--muted);font-size:12px}
+hr{border:0;border-top:1px solid var(--border);margin:5px}
+@media print{:host{display:none}}

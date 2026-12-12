@@ -41,3 +41,14 @@ export interface Workspace {
   documents: Note[];
   folders?: FolderTab[] | null;
 }
+
+/** Unsaved notes start as Markdown. Disk files opt in by their final extension. */
+export function supportsMarkdown(path: string | null): boolean {
+  return path === null || /\.(md|markdown|mdown)$/i.test(path);
+}
+
+export function openingMode(note: Note, formatting: boolean): Mode {
+  if (!supportsMarkdown(note.path)) return 'plain';
+  if (formatting || note.markdown.includes('<img src="data:image/')) return 'write';
+  return note.path ? 'source' : 'plain';
+}

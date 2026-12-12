@@ -1,5 +1,6 @@
-<div class="viewport" [class.full]="!ui.prefs().center || note().mode !== 'write'" [class.nowrap]="!ui.prefs().wrap"
+<div class="viewport" [class.paper]="ui.prefs().pageView" [class.nowrap]="!ui.prefs().wrap"
      [attr.dir]="ui.prefs().direction" (pointerdown)="focusBlank($event)">
   <div #rich [hidden]="note().mode !== 'write'"></div>
   <div #raw class="source-editor" [hidden]="note().mode === 'write'"></div>
+  <pre class="print-source" #printed></pre>
 </div>

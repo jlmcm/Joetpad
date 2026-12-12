@@ -1,5 +1,7 @@
 import { ChangeDetectionStrategy, Component, computed, effect, inject, signal, viewChildren } from '@angular/core';
 import { FolderTree } from './workspace/folder-tree';
+import { FileActions } from './workspace/file-actions';
+import { AppBar } from './workspace/app-bar';
 import { TabStrip } from './workspace/tab-strip';
 import { Settings } from './workspace/settings';
 import { WorkspaceService } from './workspace/workspace-service';
@@ -16,7 +18,7 @@ const keys: Record<string,string> = {
 };
 
 @Component({
-  selector:'jp-root', imports:[TabStrip, FolderTree, Settings, Editor, Toolbar, Icon],
+  selector:'jp-root', imports:[FileActions, AppBar, TabStrip, FolderTree, Settings, Editor, Toolbar, Icon],
   changeDetection: ChangeDetectionStrategy.OnPush, templateUrl:'./app.html', styleUrl:'./app.css',
   host:{'(document:keydown)':'key($event)', '(wheel)':'wheel($event)'},
 })
@@ -36,6 +38,9 @@ export class App {
     window.joetpad?.onAction(action => void this.run(action));
     void this.workspace.load();
     effect(() => {
+      window.joetpad?.command(this.workspace.canFormat() ? 'markdown-on' : 'markdown-off');
+    });
+    effect(() => {
       const current = this.workspace.current();
       document.title = (current.dirty ? '• ' : '') + current.name + ' — Joetpad';
     });
@@ -50,7 +55,11 @@ export class App {
   }
 
   key(e: KeyboardEvent) {
-    if (e.isComposing) return;
+    if (e.isComposing || this.workspace.preview()) return;
+    if (e.key==='Escape' && this.workspace.fileMenu()) {
+      this.workspace.fileMenu.set(null);
+      return;
+    }
     if (e.key === 'Escape') {
       this.dismiss();
       return;
@@ -82,10 +91,14 @@ export class App {
     this.ui.menu.set('');
     const e = this.editor();
     const ws = this.workspace;
+    if (!ws.canFormat() && ['write','source','toggle','clear','link','image','snippet'].includes(action)) {
+      this.ui.toast('Use a Markdown note for formatting or images.');
+      return;
+    }
     try {
       if (!ws.hasDocument() && !(action.startsWith('recent:') || action.startsWith('close:') ||
           ['new','open','folder','next','previous','close','exit','settings','swagger','saveAll',
-           'wrap','lineNumbers','spell','status','center','in','out','reset'].includes(action))) {
+           'wrap','lineNumbers','spell','status','pageView','in','out','reset'].includes(action))) {
         this.ui.toast('Select a file in the folder first.');
         return;
       }
@@ -116,7 +129,9 @@ export class App {
         case 'goto': this.line.set(String(e?.stats().line || 1)); this.show('goto'); break;
         case 'link': case 'settings': this.show(action); break;
         case 'in': case 'out': case 'reset': this.ui.zoom(action==='in'?10:action==='out'?-10:0); break;
-        case 'lineNumbers': case 'wrap': case 'spell': case 'status': case 'center': this.ui.set({[action]: !this.ui.prefs()[action]}); break;
+        case 'lineNumbers': case 'wrap': case 'spell': case 'status': case 'pageView':
+          this.ui.set({[action]: !this.ui.prefs()[action]});
+          e?.focus(); break;
         case 'source': case 'plain': case 'write': ws.update({mode:action}); break;
         case 'toggle': ws.update({mode:ws.current().mode==='write'?'source':'write'}); break;
         case 'print': case 'plainPaste': case 'swagger': window.joetpad?.command(action); break;

@@ -19,18 +19,18 @@ export class Settings {
   readonly fonts = ['Segoe UI','Calibri','Consolas','Georgia','Arial','Cambria','Courier New','Verdana'];
   readonly textChoices = [
     ['wrap','wrap','Word wrap','Fit text within the window by default'],
-    ['formatting','format','Formatting','Open documents in the formatted editor'],
+    ['formatting','format','Formatting','Open Markdown notes in the formatted editor'],
   ] as const;
   readonly viewChoices = [
     ['lineNumbers','numbersMargin','Line numbers','Only in text and code files or Markdown source view'],
-    ['center','center','Center writing area','Keep lines at a comfortable reading width'],
+    ['pageView','page','Page view','Center the page with US Letter margins'],
     ['status','status','Status bar','Show the cursor position, word count and zoom controls'],
   ] as const;
 
   setSize(value: string) {
     this.ui.set({size: Math.max(10, Math.min(60, Math.round(Number(value)) || 17))});
   }
-  toggle(key: 'lineNumbers'|'wrap'|'formatting'|'center'|'status'|'spell'|'recentFiles') {
+  toggle(key: 'lineNumbers'|'wrap'|'formatting'|'pageView'|'status'|'spell'|'recentFiles') {
     this.ui.set({[key]: !this.ui.prefs()[key]});
   }
   encoding(value: string) { this.workspace.update({encoding:value as Encoding, dirty:true}); }

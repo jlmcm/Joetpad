@@ -1,21 +1,46 @@
 @if (workspace.ready()) {
-  <jp-tabs (openFolder)="run('folder')" (closeTab)="run('close:'+$event)"/>
-  <jp-toolbar [class.nested]="workspace.childTabs().length > 0" [format]="editor()?.formatting() || initial" (action)="run($event)"/>
-  <main [class.standalone]="!workspace.activeFolder()" (pointerdown)="ui.menu.set('')">
+  <jp-file-actions/>
+  <jp-app-bar (action)="run($event)"/>
+  <div class="workspace" [class.standalone]="!workspace.activeFolder() || workspace.sidebarHidden()">
+    <jp-tabs (openFolder)="run('folder')" (closeTab)="run('close:'+$event)"/>
     @for (folder of workspace.folders();track folder.id) {
       <jp-folder-tree [folder]="folder" [hidden]="folder.id !== workspace.activeMainId()"/>
     }
-    @if (!workspace.hasDocument()) {
-      <section class="empty-folder">
-        <jp-icon name="folder"/>
-        <h2>{{workspace.activeFolder()?.name}}</h2>
-        <p>Choose a file on the left to start editing.</p>
-      </section>
-    }
-    @for (note of workspace.tabs();track note.id) {
-      <jp-editor [hidden]="note.id!==workspace.activeId()" [note]="note"/>
-    }
-  </main>
+    <main>
+      @if (workspace.canFormat() && workspace.current().mode !== 'plain') {
+        <jp-toolbar [format]="editor()?.formatting() || initial" (action)="run($event)"/>
+      }
+      <div class="document" (pointerdown)="ui.menu.set('')">
+        @if (!workspace.hasDocument()) {
+          <section class="empty-folder">
+            <jp-icon name="folder"/>
+            <h2>{{workspace.activeFolder()?.name}}</h2>
+            <p>Choose a file on the left to start editing.</p>
+          </section>
+        }
+        @for (note of workspace.tabs();track note.id) {
+          <jp-editor [hidden]="note.id!==workspace.activeId()" [note]="note"/>
+        }
+        @if(ui.panel()==='find') {
+          <section class="popup find" aria-label="Find and replace">
+            <div><button title="Show replacement" (click)="replacing.set(!replacing())"><jp-icon [name]="replacing()?'up':'down'"/></button>
+              <input #query class="entry" [value]="term()" placeholder="Find" (input)="term.set(query.value);search(0)" (keydown.enter)="search(1)">
+              <small>{{result()}}</small>
+              <button [class.on]="exact()" title="Match case" (click)="exact.set(!exact());search(0)">Aa</button>
+              <button title="Previous" (click)="search(-1)"><jp-icon name="up"/></button>
+              <button title="Next" (click)="search(1)"><jp-icon name="down"/></button>
+              <button title="Close" (click)="dismiss()"><jp-icon name="close"/></button>
+            </div>
+            @if(replacing()) {
+              <div><input #replacement placeholder="Replace with" (keydown.enter)="search(0,replacement.value)">
+                <button (click)="search(0,replacement.value)">Replace</button>
+                <button (click)="search(0,replacement.value,true)">Replace all</button></div>
+            }
+          </section>
+        }
+      </div>
+    </main>
+  </div>
   <input hidden type="file" id="picture-input" #files accept="image/png,image/jpeg,image/webp,image/gif"
          (change)="editor()?.addFiles(files.files ? arrayFiles(files.files) : []); files.value=''">
   @if(workspace.recoveryError()) {<aside role="alert">{{workspace.recoveryError()}}</aside>}
@@ -36,23 +61,6 @@
     </footer>
   }
   @if(ui.panel()==='settings') {<jp-settings (back)="dismiss()"/>}
-  @if(ui.panel()==='find') {
-    <section class="popup find" [class.nested]="workspace.childTabs().length > 0" aria-label="Find and replace">
-      <div><button title="Show replacement" (click)="replacing.set(!replacing())"><jp-icon [name]="replacing()?'up':'down'"/></button>
-        <input #query class="entry" [value]="term()" placeholder="Find" (input)="term.set(query.value);search(0)" (keydown.enter)="search(1)">
-        <small>{{result()}}</small>
-        <button [class.on]="exact()" title="Match case" (click)="exact.set(!exact());search(0)">Aa</button>
-        <button title="Previous" (click)="search(-1)"><jp-icon name="up"/></button>
-        <button title="Next" (click)="search(1)"><jp-icon name="down"/></button>
-        <button title="Close" (click)="dismiss()"><jp-icon name="close"/></button>
-      </div>
-      @if(replacing()) {
-        <div><input #replacement placeholder="Replace with" (keydown.enter)="search(0,replacement.value)">
-          <button (click)="search(0,replacement.value)">Replace</button>
-          <button (click)="search(0,replacement.value,true)">Replace all</button></div>
-      }
-    </section>
-  }
   @if(ui.panel()==='goto'||ui.panel()==='link') {
     <div class="overlay dim" (click)="dismiss()"></div>
     <section class="popup prompt" role="dialog">

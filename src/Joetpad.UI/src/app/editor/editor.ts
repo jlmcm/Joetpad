@@ -2,7 +2,7 @@ import { AfterViewInit, ChangeDetectionStrategy, Component, ElementRef, OnDestro
 import { EditorView } from 'prosemirror-view';
 import { EditorState, NodeSelection, TextSelection } from 'prosemirror-state';
 import { undoDepth, redoDepth } from 'prosemirror-history';
-import { Note, Mode } from '../workspace/document';
+import { Note, Mode, supportsMarkdown } from '../workspace/document';
 import { WorkspaceService } from '../workspace/workspace-service';
 import { UiService } from '../workspace/ui-service';
 import { editorPlugins, commands, currentStyle } from './commands';
@@ -14,6 +14,7 @@ import { prepareImagePaste, linkAllowed, parser, raster, schema, serializer } fr
 import { matches, richMatches } from './search';
 
 @Component({
+  host:{'(window:beforeprint)':'beforePrint()', '(window:afterprint)':'afterPrint()'},
   selector:'jp-editor', templateUrl:'./editor.html', changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class Editor implements AfterViewInit, OnDestroy {
@@ -22,6 +23,7 @@ export class Editor implements AfterViewInit, OnDestroy {
   private readonly workspace = inject(WorkspaceService);
   private readonly rich = viewChild.required<ElementRef<HTMLDivElement>>('rich');
   private readonly raw = viewChild.required<ElementRef<HTMLDivElement>>('raw');
+  private readonly printed = viewChild.required<ElementRef<HTMLElement>>('printed');
   private view?: EditorView;
   private rendered = '';
   private mode?: Mode;
@@ -96,6 +98,14 @@ export class Editor implements AfterViewInit, OnDestroy {
     }
   }
   ngOnDestroy() { this.view?.destroy(); this.area?.destroy(); }
+  // CodeMirror virtualizes the viewport. Print a full, plain-text snapshot instead.
+  beforePrint() {
+    if (!this.writing && this.note().id===this.workspace.activeId()) {
+      this.printed().nativeElement.textContent = this.area.value;
+    }
+  }
+  afterPrint() { this.printed().nativeElement.textContent = ''; }
+
   private makeState(text: string) {
     return EditorState.create({doc: parser.parse(text), plugins: editorPlugins()});
   }
@@ -145,7 +155,6 @@ export class Editor implements AfterViewInit, OnDestroy {
     }
     if (rich) {
       prefix = state.doc.textBetween(0, sel.head,'\n','\uFFFC');
-      this.view!.dom.classList.toggle('empty', state.doc.childCount === 1 && state.doc.firstChild?.type.name === 'paragraph' && !state.doc.firstChild.content.size);
       this.formatting.set({...currentStyle(state), undo:undoDepth(state)>0, redo:redoDepth(state)>0});
     } else {
       prefix = this.area.value.slice(0,this.area.selectionStart);
@@ -256,6 +265,14 @@ export class Editor implements AfterViewInit, OnDestroy {
       else this.ui.toast('Place the cursor outside the snippet to paste a picture.');
       return true;
     }
+    if (!supportsMarkdown(this.note().path)) {
+      if (data.files.length && !data.getData('text/plain')) {
+        event.preventDefault();
+        this.ui.toast('Paste pictures into a Markdown note.');
+        return true;
+      }
+      return false;
+    }
     const files = Array.from(data.files).filter(file => file.type.startsWith('image/'));
     if (files.length) {
       event.preventDefault();
@@ -314,6 +331,7 @@ export class Editor implements AfterViewInit, OnDestroy {
     } catch (e) { this.ui.error(e); }
   }
   async addImage(src: string, alt='Image') {
+    if (!supportsMarkdown(this.note().path)) throw new Error('Insert pictures into a Markdown note.');
     if (!raster.test(src)) throw new Error('Use a PNG, JPEG, WebP or GIF image.');
     const image = new Image();
     image.src = src;

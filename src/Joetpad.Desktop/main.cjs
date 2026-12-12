@@ -48,6 +48,7 @@ async function start() {
   secure(web);
   docs=new Documents(win);
   await docs.init();
+  let markdown = false;
   const trusted = event => event.sender===web && event.senderFrame===web.mainFrame &&
     event.senderFrame.url===base+'/';
   const handle=(channel,fn)=>ipcMain.handle(channel,(event,...args)=>{
@@ -56,9 +57,11 @@ async function start() {
   });
   handle('folder-pick',()=>docs.chooseFolder());
   handle('folder-list',(root,parts)=>docs.folders.list(root,parts));
-  handle('folder-read',(root,parts)=>docs.openFromFolder(root,parts));
+  handle('folder-read',(root,parts,intent)=>docs.openFromFolder(root,parts,intent));
   handle('folder-close',root=>docs.folders.forget(root));
-  handle('open',file=>docs.open(file));
+  handle('open',(file,intent)=>docs.open(file,intent));
+  handle('raw-page',(token,index)=>docs.opener.page(token,index));
+  handle('raw-close',token=>docs.opener.close(token));
   handle('copy-text', text => {
     if (typeof text !== 'string') throw Error('Expected plain text.');
     return clipboard.write([new ClipboardItem({'text/plain':text})]);
@@ -75,7 +78,8 @@ async function start() {
   ipcMain.on('preferences',event=>{event.returnValue=trusted(event)?preferences:'{}';});
   ipcMain.on('command',(event,action)=>{
     if (!trusted(event) || typeof action!=='string') return;
-    if (['copy','cut','paste','selectAll','pasteAndMatchStyle'].includes(action)) web[action]();
+    if (action==='markdown-on'||action==='markdown-off') markdown=action==='markdown-on';
+    else if (['copy','cut','paste','selectAll','pasteAndMatchStyle'].includes(action)) web[action]();
     else if (action==='plainPaste') web.pasteAndMatchStyle();
     else if (action==='print') web.print({printBackground:true});
     else if (action==='quit') { quitting=true; win.close(); }
@@ -105,11 +109,13 @@ async function start() {
     }
   });
   web.on('context-menu',(_,info)=>{
+    if (!info.isEditable && !info.selectionText) return;
     const items=info.dictionarySuggestions.slice(0,5).map(word=>({label:word,click:()=>web.replaceMisspelling(word)}));
     if (items.length) items.push({type:'separator'});
     const command = (label,name)=>({label,click:()=>web.send('action',name)});
     items.push(command('Undo','undo'),command('Redo','redo'),{type:'separator'}, {role:'cut'},{role:'copy'},
-      {role:'paste'},{role:'pasteAndMatchStyle'},{role:'selectAll'},{type:'separator'},command('Insert image…','image'));
+      {role:'paste'},{role:'pasteAndMatchStyle'},{role:'selectAll'});
+    if (markdown && info.isEditable) items.push({type:'separator'},command('Insert image…','image'));
     Menu.buildFromTemplate(items).popup({window:win});
   });
   win.on('close',event=>{

@@ -2,13 +2,26 @@ import { Injectable } from '@angular/core';
 import { codeForFile } from '../editor/markdown';
 import { Note, FolderLocation, FolderEntry } from './document';
 
+export type OpenIntent = 'open' | 'raw' | 'external';
+export interface RawPage {
+  token: string;
+  name: string;
+  index: number;
+  pages: number;
+  size: number;
+  text: string;
+}
+export type OpenResult = Note | RawPage;
+
 export interface DesktopBridge {
   preferences?: string;
   chooseFolder(): Promise<FolderLocation | null>;
   listFolder(root: string, parts: string[]): Promise<FolderEntry[]>;
-  readFolderFile(root: string, parts: string[]): Promise<Note>;
+  readFolderFile(root: string, parts: string[], intent: OpenIntent): Promise<OpenResult | null>;
+  rawPage(token: string, index: number): Promise<RawPage>;
+  closeRaw(token: string): Promise<void>;
   closeFolder(root: string): Promise<void>;
-  open(path?: string): Promise<Note[]>;
+  open(path?: string, intent?: OpenIntent): Promise<OpenResult[]>;
   save(note: Note, saveAs: boolean, codeText?: string): Promise<Note | null>;
   recent(): Promise<string[]>;
   command(action: string): void;
@@ -30,12 +43,14 @@ export class Desktop {
   }
   chooseFolder() { return this.native().chooseFolder(); }
   listFolder(root:string, parts:string[]) { return this.native().listFolder(root,parts); }
-  readFolderFile(root:string, parts:string[]) { return this.native().readFolderFile(root,parts); }
+  readFolderFile(root:string, parts:string[], intent:OpenIntent) { return this.native().readFolderFile(root,parts,intent); }
+  rawPage(token:string,index:number) { return this.native().rawPage(token,index); }
+  closeRaw(token:string) { return this.native().closeRaw(token); }
   closeFolder(root:string) { return this.native().closeFolder(root); }
 
-  async open(path?: string) {
+  async open(path?: string, intent:OpenIntent = 'open') {
     if (!this.bridge) throw new Error('Open files in the desktop app.');
-    return this.bridge.open(path);
+    return this.bridge.open(path,intent);
   }
   async save(note: Note, saveAs: boolean) {
     if (!this.bridge) throw new Error('Save files in the desktop app.');

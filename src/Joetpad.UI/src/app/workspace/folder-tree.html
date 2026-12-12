@@ -1,0 +1,21 @@
+<header>
+  <strong [title]="folder().path">{{folder().name}}</strong>
+  <button title="Refresh folder" aria-label="Refresh folder" (click)="refresh()"><jp-icon name="refresh"/></button>
+</header>
+<nav [attr.aria-label]="'Files in '+folder().name">
+  @if (rootLoading()) {<p>Loading files…</p>}
+  @else if (error()) {<p role="alert">{{error()}}</p>}
+  @else if (!rows().length) {<p>This folder is empty.</p>}
+  @for (row of rows();track row.key) {
+    <button [style.padding-left.px]="8 + 15 * (row.parts.length-1)" [title]="row.key"
+      [attr.aria-expanded]="row.directory ? row.expanded : null"
+      [attr.aria-current]="!row.directory && selected() === row.key.toLowerCase() ? 'page' : null"
+      (click)="choose(row)">
+      <span class="arrow" [class.expanded]="row.expanded">@if (row.directory) {<jp-icon name="chevron"/>}</span>
+      <jp-icon [class.folder]="row.directory" [name]="row.directory ? 'folder' : 'file'"/>
+      <span class="name">{{row.name}}</span>
+      @if (row.loading) {<span>…</span>}
+    </button>
+    @if (row.expanded && row.error) {<p role="alert">{{row.error}}</p>}
+  }
+</nav>

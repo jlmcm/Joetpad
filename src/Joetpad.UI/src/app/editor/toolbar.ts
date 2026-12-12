@@ -20,7 +20,7 @@ export class Toolbar {
     ['link','Insert link','Ctrl+K'],['image','Insert image','Ctrl+Shift+I'],['table','Table'],
   ];
   readonly menus: Record<string,Item[]> = {
-    File:[['new','New tab','Ctrl+N'],['open','Open…','Ctrl+O'],['recent','Open recent','›'],['',''],
+    File:[['new','New tab','Ctrl+N'],['open','Open…','Ctrl+O'],['folder','Open folder…','Ctrl+Shift+O'],['recent','Open recent','›'],['',''],
       ['save','Save','Ctrl+S'],['saveAs','Save as…','Ctrl+Shift+S'],['saveAll','Save all','Ctrl+Alt+S'],
       ['',''],['print','Print…','Ctrl+P'],['',''],['close','Close tab','Ctrl+W'],['exit','Exit','Alt+F4']],
     Edit:[['undo','Undo','Ctrl+Z'],['redo','Redo','Ctrl+Y'],['',''],['cut','Cut','Ctrl+X'],

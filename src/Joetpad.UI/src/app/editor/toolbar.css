@@ -15,3 +15,7 @@ small{margin-left:auto;color:var(--muted);font-size:12px}hr{border:0;border-top:
 @media(max-width:1040px){.tools .code,.tools .quote{display:none}.tools button{padding-inline:5px}}
 @media(max-width:865px){.tools .strike,.tools .numbers{display:none}}
 @media(max-width:745px){.tools .table,.tools .link{display:none}}
+
+:host(.nested) .popup{top:121px}
+.popup{max-height:calc(100vh - 100px);overflow:auto}
+:host(.nested) .popup{max-height:calc(100vh - 133px)}

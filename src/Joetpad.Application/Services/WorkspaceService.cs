@@ -27,7 +27,10 @@ public sealed class WorkspaceService(IUnitOfWorkFactory factory) : IWorkspaceSer
             else
                 documents[index] = document;
 
-            return current with { ActiveId = document.Id, Documents = documents };
+            var folders = current.Folders?.Select(folder => folder.DocumentIds.Contains(document.Id)
+                ? folder with { SelectedId = document.Id }
+                : folder).ToList();
+            return current with { ActiveId = document.Id, Documents = documents, Folders = folders };
         }, ct);
 
     public Task<Workspace> RemoveDocumentAsync(Guid id, long revision, CancellationToken ct) =>
@@ -37,10 +40,24 @@ public sealed class WorkspaceService(IUnitOfWorkFactory factory) : IWorkspaceSer
             if (remaining.Count == current.Documents.Count)
                 throw new KeyNotFoundException("Tab does not exist.");
 
+            var folders = current.Folders?.Select(folder =>
+            {
+                var children = folder.DocumentIds.Where(child => child != id).ToList();
+                Guid? selected = folder.SelectedId == id
+                    ? (children.Count == 0 ? null : children[^1])
+                    : folder.SelectedId;
+                return folder with { DocumentIds = children, SelectedId = selected };
+            }).ToList();
+            var owner = current.Folders?.FirstOrDefault(folder => folder.DocumentIds.Contains(id));
+            Guid? next = remaining.LastOrDefault()?.Id ?? folders?.FirstOrDefault()?.Id;
+            if (owner is not null)
+                next = folders!.Single(folder => folder.Id == owner.Id).SelectedId ?? owner.Id;
+
             return current with
             {
-                ActiveId = current.ActiveId == id ? remaining.LastOrDefault()?.Id : current.ActiveId,
-                Documents = remaining
+                ActiveId = current.ActiveId == id ? next : current.ActiveId,
+                Documents = remaining,
+                Folders = folders
             };
         }, ct);
 
@@ -73,6 +90,21 @@ public sealed class WorkspaceService(IUnitOfWorkFactory factory) : IWorkspaceSer
                 tab.Encoding is not ("UTF-8" or "UTF-8 BOM" or "UTF-16 LE" or "UTF-16 BE" or "Windows-1252"))
                 throw new ArgumentException("Unsupported editor mode, line endings or encoding.");
             length += tab.Markdown.Length;
+        }
+        var assigned = new HashSet<Guid>();
+        var documentIds = ids.ToHashSet();
+        foreach (var folder in workspace.Folders ?? [])
+        {
+            if (folder is null || folder.Id == Guid.Empty || !ids.Add(folder.Id) ||
+                string.IsNullOrWhiteSpace(folder.Name) || string.IsNullOrWhiteSpace(folder.Path) ||
+                folder.Position < 0 || folder.DocumentIds is null)
+                throw new ArgumentException("Invalid folder tab.");
+            foreach (var child in folder.DocumentIds)
+                if (!documentIds.Contains(child) || !assigned.Add(child))
+                    throw new ArgumentException("Each folder file must be an open document in only one folder.");
+            if (folder.DocumentIds.Count == 0 ? folder.SelectedId is not null :
+                !folder.DocumentIds.Contains(folder.SelectedId ?? Guid.Empty))
+                throw new ArgumentException("Select an open file in the folder.");
         }
         if (length > 96 * 1024 * 1024)
             throw new ArgumentException("The recovery session exceeds 96 million characters. Save and close some tabs.");

@@ -35,6 +35,21 @@ try
     Assert((await service.GetAsync(ct)).Revision == 2, "failed changes do not advance revision");
     var removed = await service.RemoveDocumentAsync(tab.Id, 2, ct);
     Assert(removed.ActiveId == null && removed.Documents.Count == 0, "last tab removed");
+    var folder = new FolderTab(Guid.NewGuid(), "Demo", directory, 0, [tab.Id], tab.Id);
+    await service.ReplaceAsync(new Workspace(3, tab.Id, [tab], [folder]), ct);
+    var restored = await service.GetAsync(ct);
+    Assert(restored.Folders!.Single().SelectedId == tab.Id, "folder selection restored");
+    var duplicateFile = false;
+    try
+    {
+        await service.ReplaceAsync(new Workspace(4, tab.Id, [tab],
+            [folder, folder with { Id = Guid.NewGuid(), Position = 1 }]), ct);
+    }
+    catch (ArgumentException) { duplicateFile = true; }
+    Assert(duplicateFile, "prevent duplicate folder membership");
+    var emptyFolder = await service.RemoveDocumentAsync(tab.Id, 4, ct);
+    Assert(emptyFolder.ActiveId == folder.Id && emptyFolder.Folders!.Single().DocumentIds.Count == 0,
+        "removing the last file keeps the folder open");
     Assert(!Directory.EnumerateFiles(directory, "*.tmp").Any(), "no temporary files left");
 }
 finally

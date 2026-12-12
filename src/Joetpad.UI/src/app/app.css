@@ -5,3 +5,12 @@ footer button{height:26px;padding:0 6px;--icon:14px}.space{flex:1}.zoom{gap:0}.f
 .find small{color:var(--muted);margin:0 5px}.prompt{padding:20px;width:360px}.prompt input{width:100%;margin:14px 0}.primary{float:right}
 aside{padding:6px 20px;background:#ffedba;color:#644008}.toast{position:fixed;bottom:58px;left:50%;transform:translateX(-50%);background:var(--ink);color:var(--surface);z-index:99;padding:10px 16px;max-width:85%;border-radius:8px}
 @media(max-width:870px){footer{gap:5px}.count{display:none}}
+
+main{display:flex;overflow:hidden}
+main jp-editor{min-width:0;flex:1}
+.find.nested{top:139px}
+.empty-folder{display:flex;flex:1;min-width:0;align-items:center;justify-content:center;flex-direction:column;gap:6px;padding:30px;color:var(--muted);text-align:center}
+.empty-folder jp-icon{--icon:42px;color:var(--accent);margin-bottom:7px}
+.empty-folder h2{font-size:19px;font-weight:600;color:var(--ink);max-width:100%;overflow-wrap:anywhere;margin:0}
+.empty-folder p{margin:0}
+@media print{main{overflow:visible}}

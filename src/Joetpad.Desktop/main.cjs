@@ -54,6 +54,10 @@ async function start() {
     if (!trusted(event)) throw Error('Untrusted window.');
     return fn(...args);
   });
+  handle('folder-pick',()=>docs.chooseFolder());
+  handle('folder-list',(root,parts)=>docs.folders.list(root,parts));
+  handle('folder-read',(root,parts)=>docs.openFromFolder(root,parts));
+  handle('folder-close',root=>docs.folders.forget(root));
   handle('open',file=>docs.open(file));
   handle('copy-text', text => {
     if (typeof text !== 'string') throw Error('Expected plain text.');

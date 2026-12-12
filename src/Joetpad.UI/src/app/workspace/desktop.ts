@@ -1,9 +1,13 @@
 import { Injectable } from '@angular/core';
 import { codeForFile } from '../editor/markdown';
-import { Note } from './document';
+import { Note, FolderLocation, FolderEntry } from './document';
 
 export interface DesktopBridge {
   preferences?: string;
+  chooseFolder(): Promise<FolderLocation | null>;
+  listFolder(root: string, parts: string[]): Promise<FolderEntry[]>;
+  readFolderFile(root: string, parts: string[]): Promise<Note>;
+  closeFolder(root: string): Promise<void>;
   open(path?: string): Promise<Note[]>;
   save(note: Note, saveAs: boolean, codeText?: string): Promise<Note | null>;
   recent(): Promise<string[]>;
@@ -20,6 +24,15 @@ declare global { interface Window { joetpad?: DesktopBridge; } }
 @Injectable({providedIn: 'root'})
 export class Desktop {
   readonly bridge = window.joetpad;
+  private native() {
+    if (!this.bridge) throw new Error('Use the desktop app to browse folders.');
+    return this.bridge;
+  }
+  chooseFolder() { return this.native().chooseFolder(); }
+  listFolder(root:string, parts:string[]) { return this.native().listFolder(root,parts); }
+  readFolderFile(root:string, parts:string[]) { return this.native().readFolderFile(root,parts); }
+  closeFolder(root:string) { return this.native().closeFolder(root); }
+
   async open(path?: string) {
     if (!this.bridge) throw new Error('Open files in the desktop app.');
     return this.bridge.open(path);

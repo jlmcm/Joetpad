@@ -19,8 +19,25 @@ export function blank(name = 'Untitled'): Note {
     path: null, fingerprint: null, encoding: 'UTF-8', lineEnding: 'CRLF' };
 }
 
+export interface FolderLocation {name:string; path:string}
+export interface FolderEntry {name:string; directory:boolean}
+export interface FolderTab extends FolderLocation {
+  id: string;
+  position: number;
+  documentIds: string[];
+  selectedId: string | null;
+}
+export interface MainTab {
+  id:string;
+  path:string | null;
+  name:string;
+  dirty:boolean;
+  folder:boolean;
+}
+
 export interface Workspace {
   revision: number;
   activeId: string | null;
   documents: Note[];
+  folders?: FolderTab[] | null;
 }

@@ -4,6 +4,8 @@ const paths: Record<string,string> = {
   plus: 'M5 12h14M12 5v14', close:'M6 6l12 12M18 6 6 18', chevron:'m6 9 6 6 6-6',
   file:'M6 2h8l5 5v15H5V2h1m8 0v6h5M9 12h6m-6 4h5',
   save:'M4 3h13l4 4v14H3V3h1m3 0v6h9V3M7 21v-8h10v8',
+  refresh:'M21 4v6h-6M3 20v-6h6M4 9a8.5 8.5 0 0 1 15-3l2 4M3 14l2 4a8.5 8.5 0 0 0 15-3',
+  promote:'M12 20V7m-5 5 5-5 5 5M4 3h16',
   folder:'M2 18V5a1 1 0 0 1 1-1h6l3 3h8v4M2 19l3-8h17l-3 9H2z',
   undo:'M4 10h10a6 6 0 1 1 0 12h-3M4 10l5-5m-5 5 5 5',
   redo:'M20 10H10a6 6 0 1 0 0 12h3m7-12-5-5m5 5-5 5',

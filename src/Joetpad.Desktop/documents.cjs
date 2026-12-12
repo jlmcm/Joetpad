@@ -1,6 +1,7 @@
 const {dialog,app} = require('electron');
 const fs = require('node:fs/promises');
 const path = require('node:path');
+const {Folders} = require('./folders.cjs');
 const {randomUUID} = require('node:crypto');
 const {encode,decode,fingerprint,forSave} = require('./file-codec.cjs');
 const markdown = {name:'Markdown',extensions:['md','markdown','mdown']};
@@ -10,10 +11,12 @@ const any = {name:'All files',extensions:['*']};
 
 class Documents {
   #known = new Set();
+  folders = new Folders(path.join(app.getPath('userData'),'open-folders.json'));
   #recent = [];
   #listPath = path.join(app.getPath('userData'),'recent.json');
   constructor(window) { this.window = window; }
   async init() {
+    await this.folders.init();
     try { this.#recent = JSON.parse(await fs.readFile(this.#listPath,'utf8')); }
     catch { this.#recent = []; }
     this.#recent.forEach(file => this.#known.add(file));
@@ -27,6 +30,23 @@ class Documents {
     app.addRecentDocument(file);
   }
 
+  async chooseFolder() {
+    const result = await dialog.showOpenDialog(this.window,{title:'Open folder',properties:['openDirectory']});
+    return result.canceled || !result.filePaths.length ? null : this.folders.allow(result.filePaths[0]);
+  }
+
+  async openFromFolder(root,parts) {
+    const file = await this.folders.file(root,parts);
+    return this.#read(file);
+  }
+
+  async #read(file) {
+    if ((await fs.stat(file)).size>64*1024*1024) throw Error('Select a text file smaller than 64 MB.');
+    const tab = decode(file,await fs.readFile(file));
+    await this.remember(file);
+    return tab;
+  }
+
   async open(file) {
     if (file && !this.#known.has(file)) throw Error('Use Open to select this file.');
     const paths = file ? [file] : (await dialog.showOpenDialog(this.window,{
@@ -34,11 +54,7 @@ class Documents {
       properties:['openFile','multiSelections'],
     })).filePaths;
     const tabs = [];
-    for (const item of paths) {
-      if ((await fs.stat(item)).size>64*1024*1024) throw Error('Select a text file smaller than 64 MB.');
-      tabs.push(decode(item,await fs.readFile(item)));
-      await this.remember(item);
-    }
+    for (const item of paths) tabs.push(await this.#read(item));
     return tabs;
   }
 

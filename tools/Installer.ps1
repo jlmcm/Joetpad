@@ -1,7 +1,7 @@
 $ErrorActionPreference = 'Stop'
 Push-Location "$PSScriptRoot\.."
 try {
-    $version = if ($env:GITHUB_RUN_NUMBER) { "1.0.$env:GITHUB_RUN_NUMBER" } else { '1.0.0' }
+    $version = (Get-Content -Raw VERSION).Trim()
     $compiler = Get-Command ISCC.exe -ErrorAction SilentlyContinue
     $iscc = if ($compiler) { $compiler.Source } else {
         Join-Path ([Environment]::GetFolderPath('ProgramFilesX86')) 'Inno Setup 6\ISCC.exe'

@@ -1,15 +1,40 @@
-<div class="brand"><img src="joetpad.svg" alt="">Joetpad</div>
-<div class="tabs" role="tablist" aria-label="Open documents">
-  @for (tab of workspace.tabs(); track tab.id) {
-    <div [class.active]="tab.id === workspace.activeId()" class="tab" (auxclick)="$event.button===1 && closeTab.emit(tab.id)">
-      <button role="tab" [attr.aria-selected]="tab.id === workspace.activeId()" [title]="tab.path || tab.name"
-              (click)="workspace.activate(tab.id)">
-        <jp-icon name="file"/><span>{{tab.name}}</span>
-      </button>
-      <button class="close" [class.dirty]="tab.dirty" [title]="'Close ' + tab.name" (click)="closeTab.emit(tab.id)">
-        <jp-icon name="close"/>
-      </button>
+<div class="title-row" [class.dragging]="dragging()" [class.target]="overTitle()" (dragover)="allow($event)"
+     (dragleave)="overTitle.set(false)" (drop)="drop($event)">
+  <div class="brand"><img src="joetpad.svg" alt="" draggable="false">Joetpad</div>
+  <div class="tabs" role="tablist" aria-label="Main tabs">
+    @for (tab of workspace.mainTabs(); track tab.id) {
+      <div [class.active]="tab.id === workspace.activeMainId()" class="tab" (auxclick)="$event.button===1 && closeTab.emit(tab.id)">
+        <button role="tab" [attr.aria-selected]="tab.id === workspace.activeMainId()" [title]="tab.path || tab.name"
+                (click)="workspace.activate(tab.id)">
+          <jp-icon [name]="tab.folder ? 'folder' : 'file'"/><span>{{tab.name}}</span>
+        </button>
+        <button class="close" [class.dirty]="tab.dirty" [title]="'Close ' + tab.name" (click)="closeTab.emit(tab.id)">
+          <jp-icon name="close"/>
+        </button>
+      </div>
+    }
+  </div>
+  <button class="new" title="New tab (Ctrl+N)" (click)="workspace.create()"><jp-icon name="plus"/></button>
+  <button class="new" title="Open folder (Ctrl+Shift+O)" (click)="openFolder.emit()"><jp-icon name="folder"/></button>
+  @if (dragging()) {<span class="drop-note">Drop here to move to main tabs</span>}
+</div>
+@if (workspace.activeFolder(); as folder) {
+  @if (workspace.childTabs().length) {
+    <div class="children" role="tablist" [attr.aria-label]="'Tabs in '+folder.name">
+      @for (file of workspace.childTabs(); track file.id) {
+        <div class="tab" [class.active]="file.id === workspace.activeId()" draggable="true"
+             (dragstart)="begin($event,file.id)" (dragend)="end()" (auxclick)="$event.button===1 && closeTab.emit(file.id)">
+          <button role="tab" [attr.aria-selected]="file.id === workspace.activeId()"
+                  [title]="(file.path || file.name)+' · Drag to the main tab row'" (click)="workspace.activate(file.id)">
+            <jp-icon name="file"/><span>{{file.name}}</span>
+          </button>
+          <button class="promote" title="Move to main tabs" [attr.aria-label]="'Move '+file.name+' to main tabs'"
+                  (click)="workspace.promote(file.id)"><jp-icon name="promote"/></button>
+          <button class="close" [class.dirty]="file.dirty" [title]="'Close '+file.name" (click)="closeTab.emit(file.id)">
+            <jp-icon name="close"/>
+          </button>
+        </div>
+      }
     </div>
   }
-</div>
-<button class="new" title="New tab (Ctrl+N)" (click)="workspace.create()"><jp-icon name="plus"/></button>
+}

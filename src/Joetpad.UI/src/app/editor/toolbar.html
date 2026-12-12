@@ -3,7 +3,7 @@
     <button [class.on]="ui.menu()===name" (click)="ui.toggle(name)">{{name}}</button>
   }
 </nav>
-<div class="tools" role="toolbar" aria-label="Formatting" (mousedown)="$event.preventDefault()">
+<div [hidden]="!workspace.hasDocument()" class="tools" role="toolbar" aria-label="Formatting" (mousedown)="$event.preventDefault()">
   <button title="Undo (Ctrl+Z)" [disabled]="!format().undo" (click)="execute('undo')"><jp-icon name="undo"/></button>
   <button title="Redo (Ctrl+Y)" [disabled]="!format().redo" (click)="execute('redo')"><jp-icon name="redo"/></button>
   @if (workspace.current().mode !== 'plain') {
@@ -20,11 +20,11 @@
   }
 </div>
 <div class="right">
-  <button title="Save (Ctrl+S)" (click)="execute('save')"><jp-icon name="save"/></button>
-  <button title="Find (Ctrl+F)" (click)="execute('find')"><jp-icon name="find"/></button>
+  <button [hidden]="!workspace.hasDocument()" title="Save (Ctrl+S)" (click)="execute('save')"><jp-icon name="save"/></button>
+  <button [hidden]="!workspace.hasDocument()" title="Find (Ctrl+F)" (click)="execute('find')"><jp-icon name="find"/></button>
   <button title="Settings" (click)="execute('settings')"><jp-icon name="settings"/></button>
   <i></i>
-  <button class="mode-toggle" [class.on]="workspace.current().mode!=='write'"
+  <button [hidden]="!workspace.hasDocument()" class="mode-toggle" [class.on]="workspace.current().mode!=='write'"
           [attr.aria-pressed]="workspace.current().mode!=='write'"
           [title]="workspace.current().mode==='write' ? 'Show Markdown source (Ctrl+Shift+M)' : 'Return to formatted editing (Ctrl+Shift+M)'"
           (click)="execute('toggle')">

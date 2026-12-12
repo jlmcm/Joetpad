@@ -1,4 +1,5 @@
 import { ChangeDetectionStrategy, Component, computed, effect, inject, signal, viewChildren } from '@angular/core';
+import { FolderTree } from './workspace/folder-tree';
 import { TabStrip } from './workspace/tab-strip';
 import { Settings } from './workspace/settings';
 import { WorkspaceService } from './workspace/workspace-service';
@@ -8,14 +9,14 @@ import { Toolbar } from './editor/toolbar';
 import { Icon } from './shared/icon';
 
 const keys: Record<string,string> = {
-  n:'new', t:'new', o:'open', s:'save', 'shift+s':'saveAs', 'alt+s':'saveAll', p:'print',
+  n:'new', t:'new', o:'open', 'shift+o':'folder', s:'save', 'shift+s':'saveAs', 'alt+s':'saveAll', p:'print',
   w:'close', f:'find', h:'replace', g:'goto', k:'link', 'shift+i':'image', ',':'settings',
   '=':'in', '+':'in', 'shift++':'in', '-':'out', '0':'reset', tab:'next', 'shift+tab':'previous',
   'alt+c':'snippet', 'shift+m':'toggle', 'shift+v':'plainPaste',
 };
 
 @Component({
-  selector:'jp-root', imports:[TabStrip, Settings, Editor, Toolbar, Icon],
+  selector:'jp-root', imports:[TabStrip, FolderTree, Settings, Editor, Toolbar, Icon],
   changeDetection: ChangeDetectionStrategy.OnPush, templateUrl:'./app.html', styleUrl:'./app.css',
   host:{'(document:keydown)':'key($event)', '(wheel)':'wheel($event)'},
 })
@@ -41,7 +42,7 @@ export class App {
     effect(() => {
       this.workspace.activeId();
       requestAnimationFrame(() => {
-        document.querySelector('[aria-selected=true]')?.scrollIntoView({block:'nearest',inline:'nearest'});
+        document.querySelectorAll('jp-tabs [aria-selected=true]').forEach(tab => tab.scrollIntoView({block:'nearest',inline:'nearest'}));
         this.editor()?.focus();
       });
     });
@@ -81,11 +82,18 @@ export class App {
     const e = this.editor();
     const ws = this.workspace;
     try {
+      if (!ws.hasDocument() && !(action.startsWith('recent:') || action.startsWith('close:') ||
+          ['new','open','folder','next','previous','close','exit','settings','swagger','saveAll',
+           'wrap','lineNumbers','spell','status','center','in','out','reset'].includes(action))) {
+        this.ui.toast('Select a file in the folder first.');
+        return;
+      }
       if (action.startsWith('recent:')) await ws.open(action.slice(7));
       else if (action.startsWith('close:')) await ws.close(action.slice(6));
       else switch (action) {
         case 'new': ws.create(); break;
         case 'next': case 'previous': ws.cycle(action==='next'?1:-1); break;
+        case 'folder': await ws.openFolder(); break;
         case 'open': await ws.open(); break;
         case 'save': case 'saveAs': await ws.save(action==='saveAs'); break;
         case 'saveAll': for(const note of ws.tabs()) if(note.dirty && !await ws.save(false,note)) break; break;

@@ -1,7 +1,17 @@
 @if (workspace.ready()) {
-  <jp-tabs (closeTab)="run('close:'+$event)"/>
-  <jp-toolbar [format]="editor()?.formatting() || initial" (action)="run($event)"/>
+  <jp-tabs (openFolder)="run('folder')" (closeTab)="run('close:'+$event)"/>
+  <jp-toolbar [class.nested]="workspace.childTabs().length > 0" [format]="editor()?.formatting() || initial" (action)="run($event)"/>
   <main (pointerdown)="ui.menu.set('')">
+    @for (folder of workspace.folders();track folder.id) {
+      <jp-folder-tree [folder]="folder" [hidden]="folder.id !== workspace.activeMainId()"/>
+    }
+    @if (!workspace.hasDocument()) {
+      <section class="empty-folder">
+        <jp-icon name="folder"/>
+        <h2>{{workspace.activeFolder()?.name}}</h2>
+        <p>Choose a file on the left to start editing.</p>
+      </section>
+    }
     @for (note of workspace.tabs();track note.id) {
       <jp-editor [hidden]="note.id!==workspace.activeId()" [note]="note"/>
     }
@@ -9,7 +19,7 @@
   <input hidden type="file" id="picture-input" #files accept="image/png,image/jpeg,image/webp,image/gif"
          (change)="editor()?.addFiles(files.files ? arrayFiles(files.files) : []); files.value=''">
   @if(workspace.recoveryError()) {<aside role="alert">{{workspace.recoveryError()}}</aside>}
-  @if(ui.prefs().status) {
+  @if(ui.prefs().status && workspace.hasDocument()) {
     <footer>
       @if(editor()?.stats(); as stats) {
         <button title="Go to line" (click)="run('goto')">Ln {{stats.line}}, Col {{stats.column}}</button>
@@ -27,7 +37,7 @@
   }
   @if(ui.panel()==='settings') {<jp-settings (back)="dismiss()"/>}
   @if(ui.panel()==='find') {
-    <section class="popup find" aria-label="Find and replace">
+    <section class="popup find" [class.nested]="workspace.childTabs().length > 0" aria-label="Find and replace">
       <div><button title="Show replacement" (click)="replacing.set(!replacing())"><jp-icon [name]="replacing()?'up':'down'"/></button>
         <input #query class="entry" [value]="term()" placeholder="Find" (input)="term.set(query.value);search(0)" (keydown.enter)="search(1)">
         <small>{{result()}}</small>

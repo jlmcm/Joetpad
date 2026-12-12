@@ -1,7 +1,7 @@
 {
   "name": "joetpad",
   "productName": "Joetpad",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "description": "A local Markdown and plain text editor for Windows",
   "private": true,
   "main": "main.cjs",

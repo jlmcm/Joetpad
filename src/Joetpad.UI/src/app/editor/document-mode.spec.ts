@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { blank, openingMode, supportsMarkdown } from '../workspace/document.ts';
+import { blank, isHtml, openingMode, supportsMarkdown } from '../workspace/document.ts';
 
 test('new notes allow Markdown and respect the formatting setting', () => {
   assert.equal(openingMode(blank(),true),'write');
@@ -17,4 +17,9 @@ test('only Markdown extensions enable formatting after opening or saving', () =>
     assert.equal(supportsMarkdown(path),false);
     assert.equal(openingMode({...blank(),path,markdown:'# source'},true),'plain');
   }
+});
+
+test('HTML display applies to .html and .htm, never to Markdown or template source', () => {
+  for (const path of ['A.html','B.HTM','index.test.HTML']) assert.equal(isHtml(path),true);
+  for (const path of [null,'file.cshtml','demo.html.txt','a.md']) assert.equal(isHtml(path),false);
 });

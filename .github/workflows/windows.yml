@@ -68,6 +68,7 @@ jobs:
             artifacts/Joetpad-Setup.exe.sha256
             artifacts/Joetpad.png
             artifacts/Folders.png
+            artifacts/Settings.png
             artifacts/VERSION
           if-no-files-found: error
 

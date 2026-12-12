@@ -1,4 +1,4 @@
-# Render the pencil J from the same geometry as public/joetpad.svg.
+# Render the same rounded rectangle and letter used in public/joetpad.svg.
 param([string]$Path = "$PSScriptRoot\..\src\Joetpad.Desktop\joetpad.ico")
 $ErrorActionPreference = 'Stop'
 Add-Type -AssemblyName System.Drawing
@@ -7,30 +7,36 @@ function Get-JoetpadIconFrame([int]$Size) {
     $bitmap = [Drawing.Bitmap]::new($Size,$Size)
     $g = [Drawing.Graphics]::FromImage($bitmap)
     $shape = [Drawing.Drawing2D.GraphicsPath]::new()
-    $blue = [Drawing.SolidBrush]::new([Drawing.ColorTranslator]::FromHtml('#0783ee'))
-    $wood = [Drawing.SolidBrush]::new([Drawing.ColorTranslator]::FromHtml('#ffc646'))
-    $lead = [Drawing.SolidBrush]::new([Drawing.ColorTranslator]::FromHtml('#414047'))
+    $blue = [Drawing.SolidBrush]::new([Drawing.ColorTranslator]::FromHtml('#058cdd'))
     $stream = [IO.MemoryStream]::new()
     try {
         $g.SmoothingMode = 'AntiAlias'
+        $g.PixelOffsetMode = 'Half'
         $g.ScaleTransform($Size/128.0,$Size/128.0)
-        $shape.AddLines([Drawing.PointF[]]@([Drawing.PointF]::new(53,9),[Drawing.PointF]::new(108,9),[Drawing.PointF]::new(108,24),[Drawing.PointF]::new(96,24),[Drawing.PointF]::new(96,82)))
-        $shape.AddBezier(96,82,96,133,26,133,19,88)
-        $shape.AddLines([Drawing.PointF[]]@([Drawing.PointF]::new(19,88),[Drawing.PointF]::new(24,85),[Drawing.PointF]::new(29,86),[Drawing.PointF]::new(33,83),[Drawing.PointF]::new(38,85)))
-        $shape.AddBezier(38,85,44,109,74,103,74,81)
-        $shape.AddLine(74,24,53,24)
+        $shape.AddArc(13,4,28,28,180,90)
+        $shape.AddArc(87,4,28,28,270,90)
+        $shape.AddArc(87,96,28,28,0,90)
+        $shape.AddArc(13,96,28,28,90,90)
         $shape.CloseFigure()
         $g.FillPath($blue,$shape)
-        $g.FillPolygon($wood,[Drawing.PointF[]]@([Drawing.PointF]::new(19,88),[Drawing.PointF]::new(27.7,67),[Drawing.PointF]::new(38,85),[Drawing.PointF]::new(33,84),[Drawing.PointF]::new(29,87),[Drawing.PointF]::new(24,86)))
-        $g.FillPolygon($lead,[Drawing.PointF[]]@([Drawing.PointF]::new(24.4,75),[Drawing.PointF]::new(27.7,67),[Drawing.PointF]::new(31.6,74),[Drawing.PointF]::new(29,75.5)))
+        $shape.Reset()
+        $shape.AddLine(50,27,90,27)
+        $shape.AddLine(90,27,90,75)
+        $shape.AddBezier(90,75,90,94,79,104,62,104)
+        $shape.AddBezier(62,104,44,104,33,93,33,77)
+        $shape.AddLine(33,77,50,77)
+        $shape.AddBezier(50,77,50,85,55,89,62,89)
+        $shape.AddBezier(62,89,69,89,73,84,73,75)
+        $shape.AddLine(73,75,73,42)
+        $shape.AddLine(73,42,50,42)
+        $shape.CloseFigure()
+        $g.FillPath([Drawing.Brushes]::White,$shape)
         $bitmap.Save($stream,[Drawing.Imaging.ImageFormat]::Png)
         return ,$stream.ToArray()
     } finally {
         $stream.Dispose()
         $shape.Dispose()
         $blue.Dispose()
-        $wood.Dispose()
-        $lead.Dispose()
         $g.Dispose()
         $bitmap.Dispose()
     }

@@ -1,0 +1,58 @@
+const assert = require('node:assert/strict');
+const fs = require('node:fs/promises');
+const {join} = require('node:path');
+
+async function checkHtml(app,page,root) {
+  const html = join(root,'preview.HTML');
+  const source = '<!doctype html><style>h1{color:#084765}</style><h1>First draft</h1><script>document.title="Unexpected"</script>';
+  await fs.writeFile(html,source);
+  await app.evaluate(({dialog},html)=>{
+    dialog.showOpenDialog = async () => ({canceled:false,filePaths:[html]});
+    dialog.showMessageBox = async () => ({response:1});
+  },html);
+  const settings = page.getByTitle('Settings',{exact:true});
+  const back = page.getByRole('button',{name:'Back to editor'});
+  const toggle = page.getByLabel('Open HTML files in');
+  const modes = page.getByRole('group',{name:'HTML display'});
+  const raw = page.locator('.cm-content:visible');
+  const frame = page.frameLocator('iframe[title="HTML preview"]');
+  const title = frame.locator('h1');
+  const close = page.getByTitle('Close preview.HTML',{exact:true});
+  await page.keyboard.press('Control+o');
+  await raw.waitFor();
+  assert.equal(await page.locator('jp-toolbar').count(),0);
+  await raw.focus();
+  await page.keyboard.press('Control+End');
+  await page.keyboard.insertText('<p>Live changes</p>');
+  await modes.getByText('View',{exact:true}).click();
+  await title.waitFor();
+  assert.equal(await title.innerText(),'First draft');
+  assert.equal(await title.evaluate(h=>getComputedStyle(h).color),'rgb(8, 71, 101)');
+  assert.equal(await frame.locator('script').count(),0);
+  await frame.getByText('Live changes').waitFor();
+  assert.equal(await fs.readFile(html,'utf8'),source);
+  await modes.getByText('Code',{exact:true}).click();
+  await raw.waitFor();
+  assert.match(await raw.innerText(),/Live changes/);
+  await close.click();
+  await close.waitFor({state:'detached'});
+  await settings.click();
+  assert.equal(await toggle.inputValue(),'code');
+  await toggle.selectOption('view');
+  await page.getByLabel('App theme').selectOption('dark');
+  await page.locator('html.dark').waitFor({state:'attached'});
+  await page.screenshot({path:join(process.env.GITHUB_WORKSPACE,'artifacts','Settings.png'),animations:'disabled',caret:'hide'});
+  await back.click();
+  await page.keyboard.press('Control+o');
+  await title.waitFor();
+  await page.getByRole('tab',{name:'preview.HTML'}).click({button:'right'});
+  await page.getByRole('menuitem',{name:'View raw data'}).click();
+  await raw.waitFor();
+  await close.click();
+  await close.waitFor({state:'detached'});
+  await settings.click();
+  await toggle.selectOption('code');
+  await back.click();
+  console.log('PASS HTML starts in Code, previews unsaved changes, disables scripts and respects the View default');
+}
+module.exports = {checkHtml};

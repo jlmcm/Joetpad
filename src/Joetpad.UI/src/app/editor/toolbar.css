@@ -1,6 +1,7 @@
 :host{display:block;flex:none;min-width:0;container-type:inline-size}
 .tools,.commands{display:flex;align-items:center}
-.tools{height:43px;background:var(--surface);padding:0 10px;border-bottom:1px solid var(--border);gap:8px}
+.tools{height:36px;--icon:15px;background:var(--bar);padding:0 10px;border-bottom:1px solid var(--border);gap:8px}
+.commands button{height:28px}
 .commands{gap:2px;min-width:0;overflow-x:auto;scrollbar-width:thin;scrollbar-color:var(--border) transparent}
 i{flex:none;height:17px;width:1px;background:var(--border);margin:0 6px}
 .mode-toggle{margin-left:auto;color:var(--muted);--icon:17px}

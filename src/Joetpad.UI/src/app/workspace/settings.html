@@ -5,86 +5,77 @@
 <div class="scroll">
   <article aria-label="Settings">
     <h1>Settings</h1>
-    <section>
-      <h2>Appearance</h2>
-      <details>
-        <summary><jp-icon name="palette"/><span>App theme<small>Select which app theme to display</small></span><jp-icon name="chevron"/></summary>
-        <div class="expanded">
-          @for (item of themes; track item[0]) {
-            <label><input type="radio" name="theme" [checked]="ui.prefs().theme===item[0]" (change)="ui.set({theme:item[0]})">{{item[1]}}</label>
-          }
-        </div>
-      </details>
-    </section>
-    <section>
-      <h2>Text formatting</h2>
-      <details>
-        <summary><jp-icon name="font"/><span>Font</span><jp-icon name="chevron"/></summary>
-        <div class="expanded">
-          <label class="setting">Family<select #font (change)="ui.set({font:font.value})">
-            @for (name of fonts; track name) {<option [selected]="ui.prefs().font===name">{{name}}</option>}
-          </select></label>
-          <label class="setting">Style<select #style [value]="ui.prefs().style" (change)="ui.set({style:style.value})">
-            <option>Regular</option><option>Italic</option><option>Bold</option><option>Bold Italic</option>
-          </select></label>
-          <label class="setting">Size<input #size type="number" min="10" max="60" [value]="ui.prefs().size" (change)="setSize(size.value);size.value=ui.prefs().size.toString()"></label>
-          <label class="setting">Reading order<select #order [value]="ui.prefs().direction" (change)="ui.set({direction:order.value})">
-            <option value="auto">Automatic</option><option value="ltr">Left to right</option><option value="rtl">Right to left</option>
-          </select></label>
-          <p class="sample" [style.font-family]="ui.prefs().font" [style.font-size.px]="ui.prefs().size">The quick brown fox jumps over the lazy dog.</p>
-        </div>
-      </details>
-      @for (item of textChoices; track item[0]) {
-        <label class="row"><jp-icon [name]="item[1]"/><span>{{item[2]}}<small>{{item[3]}}</small></span>
-          <input type="checkbox" role="switch" [attr.aria-label]="item[2]" [checked]="ui.prefs()[item[0]]" (change)="toggle(item[0])">
-          <b>{{ui.prefs()[item[0]] ? 'On' : 'Off'}}</b>
-        </label>
-      }
-    </section>
-    <section>
-      <h2>Opening Joetpad</h2>
+    <p class="description">Choose how Joetpad looks, opens files and displays your text.</p>
+    <label class="row">
+      <span>Appearance<small>Choose a theme or follow your Windows setting.</small></span>
+      <select #theme aria-label="App theme" (change)="ui.set({theme:theme.value})">
+        @for (item of themes; track item[0]) {
+          <option [value]="item[0]" [selected]="ui.prefs().theme===item[0]">{{item[1]}}</option>
+        }
+      </select>
+    </label>
+    <label class="row">
+      <span>Open HTML files in<small>Choose the default for .html and .htm files.</small></span>
+      <select #htmlMode aria-label="Open HTML files in" (change)="ui.set({htmlPreview:htmlMode.value==='view'})">
+        <option value="code" [selected]="!ui.prefs().htmlPreview">Code</option>
+        <option value="view" [selected]="ui.prefs().htmlPreview">View</option>
+      </select>
+    </label>
+    <details>
+      <summary>
+        <span>Font<small>{{ui.prefs().font}}, {{ui.prefs().style}}, {{ui.prefs().size}} px</small></span>
+        <jp-icon name="chevron"/>
+      </summary>
+      <div class="expanded">
+        <label class="setting">Family<select #font (change)="ui.set({font:font.value})">
+          @for (name of fonts; track name) {<option [selected]="ui.prefs().font===name">{{name}}</option>}
+        </select></label>
+        <label class="setting">Style<select #style [value]="ui.prefs().style" (change)="ui.set({style:style.value})">
+          <option>Regular</option><option>Italic</option><option>Bold</option><option>Bold Italic</option>
+        </select></label>
+        <label class="setting">Size<input #size type="number" min="10" max="60" [value]="ui.prefs().size" (change)="setSize(size.value);size.value=ui.prefs().size.toString()"></label>
+        <label class="setting">Reading order<select #order [value]="ui.prefs().direction" (change)="ui.set({direction:order.value})">
+          <option value="auto">Automatic</option><option value="ltr">Left to right</option><option value="rtl">Right to left</option>
+        </select></label>
+        <p class="sample" [style.font-family]="ui.prefs().font" [style.font-size.px]="ui.prefs().size">The quick brown fox jumps over the lazy dog.</p>
+      </div>
+    </details>
+    @for (item of switches; track item[0]) {
       <label class="row">
-        <jp-icon name="external"/><span>Opening files<small>Choose where your files are opened</small></span>
-        <select #opening [value]="ui.prefs().opening" (change)="ui.set({opening:opening.value})">
-          <option value="tab">Open in a new tab</option><option value="reuse">Reuse an empty tab</option>
+        <span>{{item[1]}}<small>{{item[2]}}</small></span>
+        <input type="checkbox" role="switch" [attr.aria-label]="item[1]" [checked]="ui.prefs()[item[0]]" (change)="toggle(item[0])">
+      </label>
+    }
+    <label class="row">
+      <span>Opening files<small>Choose where to open files from Windows.</small></span>
+      <select #opening aria-label="Opening files" [value]="ui.prefs().opening" (change)="ui.set({opening:opening.value})">
+        <option value="tab">Open in a new tab</option><option value="reuse">Reuse empty tab</option>
+      </select>
+    </label>
+    <label class="row">
+      <span>Restore session<small>Reopen tabs and unsaved drafts when Joetpad starts.</small></span>
+      <input type="checkbox" role="switch" aria-label="Restore session" [checked]="ui.prefs().restore" (change)="toggle('restore')">
+    </label>
+    <label class="row">
+      <span>Recent files<small>Show recently opened files in the File menu.</small></span>
+      <input type="checkbox" role="switch" aria-label="Recent files" [checked]="ui.prefs().recentFiles" (change)="toggle('recentFiles')">
+    </label>
+    @if (workspace.hasDocument()) {
+      <h2>Current document</h2>
+      <label class="row">
+        <span>Encoding<small>Choose how characters are stored in this file.</small></span>
+        <select #enc aria-label="Encoding" (change)="encoding(enc.value)">
+          @for(value of ['UTF-8','UTF-8 BOM','UTF-16 LE','UTF-16 BE','Windows-1252'];track value) {
+            <option [selected]="workspace.current().encoding===value">{{value}}</option>
+          }
         </select>
       </label>
-      <details>
-        <summary><jp-icon name="window"/><span>When Joetpad starts</span><jp-icon name="chevron"/></summary>
-        <div class="expanded">
-          <label><input type="radio" name="launch" [checked]="ui.prefs().restore" (change)="ui.set({restore:true})">Continue with open tabs and unsaved drafts</label>
-          <label><input type="radio" name="launch" [checked]="!ui.prefs().restore" (change)="ui.set({restore:false})">Start with a new tab and ask to save changes before closing</label>
-        </div>
-      </details>
-      <label class="row"><jp-icon name="clock"/><span>Recent files<small>Show recently opened files in the File menu</small></span>
-        <input type="checkbox" role="switch" aria-label="Recent files" [checked]="ui.prefs().recentFiles" (change)="toggle('recentFiles')">
-        <b>{{ui.prefs().recentFiles ? 'On' : 'Off'}}</b>
+      <label class="row">
+        <span>Line endings<small>Choose how to mark the end of each line.</small></span>
+        <select #eol aria-label="Line endings" [value]="workspace.current().lineEnding" (change)="endings(eol.value)">
+          <option value="CRLF">Windows (CRLF)</option><option value="LF">Unix (LF)</option><option value="CR">Mac (CR)</option>
+        </select>
       </label>
-    </section>
-    <section>
-      <h2>Spelling</h2>
-      <label class="row"><jp-icon name="spell"/><span>Spell check<small>Underline misspelled words as you type</small></span>
-        <input type="checkbox" role="switch" aria-label="Spell check" [checked]="ui.prefs().spell" (change)="toggle('spell')">
-        <b>{{ui.prefs().spell ? 'On' : 'Off'}}</b>
-      </label>
-    </section>
-    <section>
-      <h2>Editor layout</h2>
-      @for (item of viewChoices; track item[0]) {
-        <label class="row"><jp-icon [name]="item[1]"/><span>{{item[2]}}<small>{{item[3]}}</small></span>
-          <input type="checkbox" role="switch" [attr.aria-label]="item[2]" [checked]="ui.prefs()[item[0]]" (change)="toggle(item[0])">
-          <b>{{ui.prefs()[item[0]] ? 'On' : 'Off'}}</b>
-        </label>
-      }
-    </section>
-    <section>
-      <h2>Current document</h2>
-      <label class="row"><jp-icon name="code"/><span>Encoding</span><select #enc (change)="encoding(enc.value)">
-        @for(value of ['UTF-8','UTF-8 BOM','UTF-16 LE','UTF-16 BE','Windows-1252'];track value) {<option [selected]="workspace.current().encoding===value">{{value}}</option>}
-      </select></label>
-      <label class="row"><jp-icon name="wrap"/><span>Line endings</span><select #eol [value]="workspace.current().lineEnding" (change)="endings(eol.value)">
-        <option value="CRLF">Windows (CRLF)</option><option value="LF">Unix (LF)</option><option value="CR">Mac (CR)</option>
-      </select></label>
-    </section>
+    }
   </article>
 </div>

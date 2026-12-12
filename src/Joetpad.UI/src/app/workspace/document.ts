@@ -52,3 +52,7 @@ export function openingMode(note: Note, formatting: boolean): Mode {
   if (formatting || note.markdown.includes('<img src="data:image/')) return 'write';
   return note.path ? 'source' : 'plain';
 }
+
+export function isHtml(path: string | null): boolean {
+  return !!path && /\.html?$/i.test(path);
+}

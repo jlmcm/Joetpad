@@ -133,7 +133,7 @@ export class Editor implements AfterViewInit, OnDestroy {
     this.workspace.update({markdown, dirty:true}, this.note().id);
   }
   focus() {
-    if (this.view?.isDestroyed || this.workspace.activeId() !== this.note().id) return;
+    if (this.workspace.viewingHtml() || this.view?.isDestroyed || this.workspace.activeId() !== this.note().id) return;
     if (this.writing) this.view?.focus();
     else this.area.focus();
   }

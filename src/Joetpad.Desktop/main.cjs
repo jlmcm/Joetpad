@@ -1,4 +1,4 @@
-const {app,BrowserWindow,Menu,clipboard,ClipboardItem,dialog,ipcMain,shell} = require('electron');
+const {app,nativeTheme,BrowserWindow,Menu,clipboard,ClipboardItem,dialog,ipcMain,shell} = require('electron');
 const path = require('node:path');
 const fs = require('node:fs');
 const {startApi} = require('./api-process.cjs');
@@ -8,7 +8,7 @@ const {Documents} = require('./documents.cjs');
 app.setName('Joetpad');
 app.setAppUserModelId('Joetpad.Editor');
 let win, api, docs, quitting=false;
-const colors = dark => ({color:dark?'#151b26':'#e8eff9',symbolColor:dark?'#e7edf7':'#1c2636',height:44});
+const colors = dark => ({color:dark?'#10151e':'#e8eff9',symbolColor:dark?'#f6f6f6':'#1c2636',height:44});
 if (!app.requestSingleInstanceLock()) app.quit();
 else {
   app.on('second-instance',()=>{ if (win?.isMinimized()) win.restore(); win?.focus(); });
@@ -23,12 +23,13 @@ async function start() {
   const settings=path.join(userData,'preferences.json');
   let preferences='{}';
   try { preferences=fs.readFileSync(settings,'utf8'); JSON.parse(preferences); } catch { preferences='{}'; }
-  const dark = JSON.parse(preferences).theme==='dark';
+  const theme = JSON.parse(preferences).theme;
+  const dark = theme==='dark' || ((!theme || theme==='system') && nativeTheme.shouldUseDarkColors);
   api=startApi(path.join(__dirname,'api'),path.join(userData,'Recovery'));
   const base=await api.ready;
   win=new BrowserWindow({
     title:'Joetpad',width:1140,height:790,minWidth:710,minHeight:480,
-    show:false,backgroundColor:dark?'#1e2128':'#ffffff',icon:path.join(__dirname,'joetpad.ico'),
+    show:false,backgroundColor:dark?'#272727':'#ffffff',icon:path.join(__dirname,'joetpad.ico'),
     titleBarStyle:'hidden',titleBarOverlay:colors(dark),
     webPreferences:{preload:path.join(__dirname,'preload.cjs'),nodeIntegration:false,
       contextIsolation:true,sandbox:true,spellcheck:true,webSecurity:true},
@@ -86,7 +87,7 @@ async function start() {
     else if (action==='dark'||action==='light') win.setTitleBarOverlay(colors(action==='dark'));
     else if (action==='settings-dark'||action==='settings-light') {
       const darkSettings = action==='settings-dark';
-      win.setTitleBarOverlay({...colors(darkSettings),color:darkSettings?'#202020':'#f3f3f3'});
+      win.setTitleBarOverlay({...colors(darkSettings),color:darkSettings?'#181818':'#ffffff'});
     } else if (action==='spelling-on'||action==='spelling-off') {
       web.session.setSpellCheckerEnabled(action==='spelling-on');
     }

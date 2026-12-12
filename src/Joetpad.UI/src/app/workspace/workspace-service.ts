@@ -1,6 +1,6 @@
 import { Injectable, computed, inject, signal } from '@angular/core';
 import { mainTabs, ownerOf, promoteFile, withoutChild } from './tab-layout';
-import { blank, Note, FolderTab, supportsMarkdown, openingMode } from './document';
+import { blank, Note, FolderTab, supportsMarkdown, openingMode, isHtml } from './document';
 import { WorkspaceApi } from './workspace-api';
 import { Desktop, type RawPage, type OpenIntent } from './desktop';
 import { UiService } from './ui-service';
@@ -27,6 +27,9 @@ export class WorkspaceService {
   private readonly empty = blank();
   readonly current = computed(() => this.tabs().find(tab => tab.id === this.activeId()) ??
     {...this.empty,name:this.activeFolder()?.name ?? 'Joetpad'});
+  private readonly previewsById = signal<ReadonlySet<string>>(new Set());
+  readonly html = computed(() => this.hasDocument() && isHtml(this.current().path));
+  readonly viewingHtml = computed(() => this.html() && this.previewsById().has(this.activeId()));
   readonly canFormat = computed(() => this.hasDocument() && supportsMarkdown(this.current().path));
   readonly ready = signal(false);
   readonly fileMenu = signal<FileMenu | null>(null);
@@ -42,7 +45,17 @@ export class WorkspaceService {
   private loaded = false;
   private saving = false;
 
+  // A preview belongs to one tab. Changing the default never switches an open file.
+  setHtmlView(visible:boolean,id=this.activeId()) {
+    this.previewsById.update(ids => {
+      const next = new Set(ids);
+      if (visible) next.add(id);
+      else next.delete(id);
+      return next;
+    });
+  }
   private forEditing(note: Note): Note {
+    if (isHtml(note.path)) this.setHtmlView(this.ui.prefs().htmlPreview,note.id);
     return {...note,mode:openingMode(note,this.ui.prefs().formatting)};
   }
 
@@ -162,6 +175,7 @@ export class WorkspaceService {
 
   private showSource(note:Note) {
     this.activate(note.id);
+    if (isHtml(note.path)) this.setHtmlView(false,note.id);
     if (note.mode==='write') this.update({mode:'source'},note.id);
   }
 
@@ -252,6 +266,8 @@ export class WorkspaceService {
       if (!saved) return false;
       const newest = this.tabs().find(tab => tab.id === original.id);
       const changed = newest?.markdown !== original.markdown;
+      if (isHtml(original.path)!==isHtml(saved.path))
+        this.setHtmlView(isHtml(saved.path) && this.ui.prefs().htmlPreview,original.id);
       const mode = !supportsMarkdown(saved.path) ? 'plain' :
         original.mode === 'plain' ? openingMode(saved,this.ui.prefs().formatting) : original.mode;
       this.update({...saved, mode, markdown: changed && newest ? newest.markdown : saved.markdown, dirty: changed}, original.id);
@@ -290,6 +306,7 @@ export class WorkspaceService {
       });
       this.folders.set(folders);
       this.tabs.update(items => items.filter(item => !ids.has(item.id)));
+      this.previewsById.update(views=>new Set([...views].filter(id=>!ids.has(id))));
       const remaining = this.mainTabs();
       if (!remaining.length) this.create();
       else if (wasActive) {

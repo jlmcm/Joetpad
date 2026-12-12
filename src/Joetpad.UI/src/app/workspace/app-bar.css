@@ -1,11 +1,12 @@
 :host{display:block;flex:none}
 header,nav,.brand,.actions{display:flex;align-items:center}
 header{height:45px;background:var(--chrome);padding:0 151px 0 14px;-webkit-app-region:drag}
-.brand{gap:8px;font-size:15px;font-weight:620;letter-spacing:-.3px;margin-right:18px}
-.brand img{width:23px}
+.brand{gap:8px;font-size:13px;font-weight:600;letter-spacing:-.3px;margin-right:18px}
+.brand img{width:19px}
 nav,.actions{gap:2px;-webkit-app-region:no-drag}
 .actions{margin-left:auto;padding-right:10px;border-right:1px solid var(--border)}
-nav button{padding:0 11px}
+nav button{padding:0 11px;font-size:14px}
+.actions{--icon:16px}
 .actions button{width:34px}
 header button:hover{background:color-mix(in srgb,var(--ink) 8%,transparent)}
 .popup{

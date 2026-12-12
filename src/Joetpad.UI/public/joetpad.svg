@@ -1,5 +1,4 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" role="img" aria-label="Joetpad">
-  <path fill="#0783ee" d="M53 9H108V24H96V82C96 133 26 133 19 88L24 85L29 86L33 83L38 85C44 109 74 103 74 81V24H53Z"/>
-  <path fill="#ffc646" d="M19 88L27.7 67L38 85L33 84L29 87L24 86Z"/>
-  <path fill="#414047" d="M24.4 75L27.7 67L31.6 74Q29 76 24.4 75"/>
+  <rect x="13" y="4" width="102" height="120" rx="14" fill="#058cdd"/>
+  <path fill="#fff" d="M50 27H90V75C90 94 79 104 62 104C44 104 33 93 33 77H50C50 85 55 89 62 89C69 89 73 84 73 75V42H50Z"/>
 </svg>

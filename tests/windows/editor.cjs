@@ -16,7 +16,8 @@ async function main() {
   try {
     const page = await app.firstWindow();
     page.setDefaultTimeout(12000);
-    page.on('pageerror',error => console.error(error.message));
+    page.on('pageerror',error => console.error(error.stack));
+    page.on('console',msg=>{if(msg.type()==='error')console.error(msg.text().slice(0,500));});
     const rich = page.locator('.ProseMirror:visible');
     const source = page.locator('.cm-content:visible');
     const toggle = page.locator('.mode-toggle');
@@ -32,6 +33,7 @@ async function main() {
     await page.locator('.viewport.paper').waitFor({state:'detached'});
     console.log('PASS edge-to-edge writing and optional Letter margins');
     await require('./folders.cjs').checkFolders(app,page,root);
+    await require('./html.cjs').checkHtml(app,page,root);
     await rich.waitFor();
     const example = [
       '# Weekend project',
@@ -131,8 +133,12 @@ async function main() {
     await page.keyboard.press('Control+v');
     await page.locator('jp-editor:not([hidden]) .ProseMirror:visible .picture img').waitFor();
     console.log('PASS image paste, drag resize, Ctrl+C and paste from source into a new tab');
+  } catch (error) {
+    console.error(error);
+    throw error;
   } finally {
-    await app.close();
+    // This test process only owns the disposable, isolated CI profile.
+    await app.evaluate(({app})=>{setTimeout(()=>app.exit(0),20);}).catch(()=>{});
   }
 }
 main().catch(error => { console.error(error); process.exitCode = 1; });

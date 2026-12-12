@@ -6,6 +6,7 @@ import { TabStrip } from './workspace/tab-strip';
 import { Settings } from './workspace/settings';
 import { WorkspaceService } from './workspace/workspace-service';
 import { UiService } from './workspace/ui-service';
+import { HtmlPreview } from './editor/html-preview';
 import { Editor } from './editor/editor';
 import { Toolbar } from './editor/toolbar';
 import { Icon } from './shared/icon';
@@ -18,7 +19,7 @@ const keys: Record<string,string> = {
 };
 
 @Component({
-  selector:'jp-root', imports:[FileActions, AppBar, TabStrip, FolderTree, Settings, Editor, Toolbar, Icon],
+  selector:'jp-root', imports:[HtmlPreview, FileActions, AppBar, TabStrip, FolderTree, Settings, Editor, Toolbar, Icon],
   changeDetection: ChangeDetectionStrategy.OnPush, templateUrl:'./app.html', styleUrl:'./app.css',
   host:{'(document:keydown)':'key($event)', '(wheel)':'wheel($event)'},
 })
@@ -27,7 +28,7 @@ export class App {
   readonly workspace = inject(WorkspaceService);
   readonly ui = inject(UiService);
   readonly editors = viewChildren(Editor);
-  readonly editor = computed(() => this.editors().find(item => item.note().id === this.workspace.activeId()));
+  readonly editor = computed(() => this.editors()[this.workspace.tabs().findIndex(tab => tab.id === this.workspace.activeId())]);
   readonly initial = {active: [] as string[],style:'Paragraph',undo:false,redo:false};
   readonly result = signal('');
   readonly term = signal('');
@@ -87,10 +88,21 @@ export class App {
     this.ui.panel.set(panel);
     requestAnimationFrame(() => document.querySelector<HTMLInputElement>('.entry')?.select());
   }
+  htmlMode(preview: boolean) {
+    this.dismiss();
+    this.workspace.setHtmlView(preview);
+    if (!preview) requestAnimationFrame(()=>this.editor()?.focus());
+  }
   async run(action: string) {
     this.ui.menu.set('');
     const e = this.editor();
     const ws = this.workspace;
+    if (ws.html() && action==='toggle') {
+      this.htmlMode(!ws.viewingHtml());
+      return;
+    }
+    if (ws.viewingHtml() && ['find','replace','goto','cut','paste','time','undo','redo','plainPaste'].includes(action))
+      this.htmlMode(false);
     if (!ws.canFormat() && ['write','source','toggle','clear','link','image','snippet'].includes(action)) {
       this.ui.toast('Use a Markdown note for formatting or images.');
       return;

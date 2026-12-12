@@ -1,6 +1,7 @@
 import { ChangeDetectionStrategy, Component, input } from '@angular/core';
 
 const paths: Record<string,string> = {
+  eye:'M2 12Q6 5 12 5T22 12Q18 19 12 19T2 12ZM15 12a3 3 0 1 1-6 0a3 3 0 1 1 6 0',
   page:'M5 2h14v20H5z M8 6h8M8 10h8M8 14h8M8 18h5',
   sidebar:'M3 4h18v16H3zM9 4v16M5.5 8h1M5.5 11h1M5.5 14h1',
   plus: 'M5 12h14M12 5v14', close:'M6 6l12 12M18 6 6 18', chevron:'m6 9 6 6 6-6',

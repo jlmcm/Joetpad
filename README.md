@@ -17,6 +17,10 @@
 - Notes start at the left edge and wrap to the window. **Page view** on the right of the top bar centers the writing area. Printing uses US Letter paper with one-inch margins.
 - The sidebar button beside Save hides or restores the folder tree.
 
+## Preview HTML
+
+HTML files open in **Code**. Choose **View** to render your current edits, then **Code** to keep editing. **Settings → Open HTML files in** changes the default for future tabs. Both .html and .htm are supported. The in-app preview displays static markup, inline CSS and embedded images. It blocks scripts, external assets and navigation. Use **Open with Windows** to open the saved page in your default browser.
+
 ## Open files and inspect raw data
 
 Click an SVG to open it in the default Windows app. To edit the XML instead, right-click the file in the sidebar and choose **View raw data**. On an open tab, the same action shows the current text, including unsaved edits.

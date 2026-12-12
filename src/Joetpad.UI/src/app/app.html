@@ -10,6 +10,14 @@
       @if (workspace.canFormat() && workspace.current().mode !== 'plain') {
         <jp-toolbar [format]="editor()?.formatting() || initial" (action)="run($event)"/>
       }
+      @if (workspace.html()) {
+        <div class="html-modes" role="group" aria-label="HTML display">
+          <button [class.on]="!workspace.viewingHtml()" [attr.aria-pressed]="!workspace.viewingHtml()"
+                  (click)="htmlMode(false)"><jp-icon name="code"/>Code</button>
+          <button [class.on]="workspace.viewingHtml()" [attr.aria-pressed]="workspace.viewingHtml()"
+                  (click)="htmlMode(true)"><jp-icon name="eye"/>View</button>
+        </div>
+      }
       <div class="document" (pointerdown)="ui.menu.set('')">
         @if (!workspace.hasDocument()) {
           <section class="empty-folder">
@@ -19,7 +27,10 @@
           </section>
         }
         @for (note of workspace.tabs();track note.id) {
-          <jp-editor [hidden]="note.id!==workspace.activeId()" [note]="note"/>
+          <jp-editor [hidden]="note.id!==workspace.activeId() || workspace.viewingHtml()" [note]="note"/>
+        }
+        @if (workspace.viewingHtml()) {
+          <jp-html-preview [source]="workspace.current().markdown"/>
         }
         @if(ui.panel()==='find') {
           <section class="popup find" aria-label="Find and replace">

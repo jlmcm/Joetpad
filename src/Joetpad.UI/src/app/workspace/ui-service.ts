@@ -1,8 +1,8 @@
 import { computed, effect, Injectable, signal } from '@angular/core';
 
 const defaults = {
-  theme: 'system', font: 'Segoe UI', style: 'Regular', formatting: true, opening:'tab', recentFiles:true, size: 17, zoom: 100, wrap: true, lineNumbers: false, spell: true,
-  status: true, pageView: false, restore: true, direction: 'auto',
+  theme: 'system', font: 'Consolas', style: 'Regular', formatting: true, opening:'tab', recentFiles:true, size: 15, zoom: 100, wrap: true, lineNumbers: false, spell: true,
+  status: true, pageView: false, htmlPreview: false, restore: true, direction: 'auto',
 };
 type Preferences = typeof defaults;
 

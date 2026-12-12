@@ -6,7 +6,7 @@ main{grid-column:2;grid-row:3;display:flex;flex-direction:column;min-width:0;min
 .document{display:flex;flex:1;min-height:0;position:relative;overflow:hidden}
 jp-editor{min-width:0;flex:1}
 footer,footer div,.find div{display:flex;align-items:center}
-footer{gap:12px;height:39px;flex:none;font-size:12px;padding:0 13px;border-top:1px solid var(--border);background:var(--bar);color:var(--muted);font-variant-numeric:tabular-nums}
+footer{gap:12px;height:31px;flex:none;font-size:11.5px;padding:0 13px;border-top:1px solid var(--border);background:var(--bar);color:var(--muted);font-variant-numeric:tabular-nums}
 footer button{height:26px;padding:0 6px;--icon:14px}.space{flex:1}.zoom{gap:0}.find{position:absolute;top:8px;right:10px;padding:7px;max-width:calc(100% - 20px);z-index:5}.find div{gap:3px}.find div+div{margin:6px 0 0 34px}.find input{flex:1;min-width:0;width:210px}
 .find small{color:var(--muted);margin:0 5px}.prompt{padding:20px;width:360px}.prompt input{width:100%;margin:14px 0}.primary{float:right}
 aside{padding:6px 20px;background:#ffedba;color:#644008}.toast{position:fixed;bottom:58px;left:50%;transform:translateX(-50%);background:var(--ink);color:var(--surface);z-index:99;padding:10px 16px;max-width:85%;border-radius:8px}
@@ -17,3 +17,7 @@ aside{padding:6px 20px;background:#ffedba;color:#644008}.toast{position:fixed;bo
 .empty-folder h2{font-size:19px;font-weight:600;color:var(--ink);max-width:100%;overflow-wrap:anywhere;margin:0}
 .empty-folder p{margin:0}
 @media print{.workspace,.document{display:block;overflow:visible}main{overflow:visible}}
+
+.html-modes{display:flex;align-items:center;justify-content:flex-end;gap:3px;height:36px;flex:none;padding:0 9px;background:var(--bar);border-bottom:1px solid var(--border)}
+.html-modes button{height:27px;font-size:12px;font-weight:500;--icon:15px;padding-inline:10px}
+@media print{.html-modes{display:none}}

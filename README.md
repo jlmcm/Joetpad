@@ -1,18 +1,37 @@
 <p align="center">
   <img src="src/Joetpad.UI/public/joetpad.svg" width="76" height="76" alt="">
 </p>
-<h1 align="center">Joetpad 01.02.00</h1>
+<h1 align="center">Joetpad 01.03.00</h1>
 <p align="center">Take notes, paste screenshots, and edit code in one Windows app.</p>
 <p align="center">
-  <a href="https://github.com/jlmcm/Joetpad/actions/runs/48922660099/artifacts/16594502855"><img src="docs/download-windows.svg" alt="Download Joetpad for Windows" width="274"></a>
-  <br>Windows x64 · GitHub sign-in required · <a href="https://github.com/jlmcm/Joetpad/actions/runs/48922660099">Test results</a>
+  <a href="https://github.com/jlmcm/Joetpad/actions?query=branch%3A01.03.00">Windows builds for 01.03.00</a>
 </p>
 <p align="center">
-  <a href="https://github.com/jlmcm/Joetpad/archive/refs/heads/01.02.00.zip">Source code</a> ·
+  <a href="https://github.com/jlmcm/Joetpad/archive/refs/heads/01.03.00.zip">Source code</a> ·
   <a href="https://github.com/jlmcm/Joetpad/releases/tag/v1.0.8">Original release</a>
 </p>
 
-## New in 01.02.00
+## New in 01.03.00
+
+**Coods** comes installed. Click the cat in the bottom-right corner of your desktop to open or hide chat. Drag the cat to move it and drag its lower-right handle to resize it. Choose another of the nine cats or turn Coods off under **Settings → Manage plugins**.
+
+- Open **Connection** and choose your provider. Enter a model ID or select **Load models**, then **Save connection**.
+- **Chat** sends the message and recent conversation. Check the document name to include the current text. **Edit** includes the active document. Review the original and proposed text, then apply or discard the change. Use Ctrl+Z in the editor to undo. Save explicitly when ready.
+- Documents with embedded image data or over 60,000 characters are excluded. Only send material you have permission to share. Coods stores connection settings and credentials encrypted with Windows. Chat history is held in memory.
+- Try [Writing tools](examples/writing-tools.joetpad.json) from **Plugins → Install from file**. See [the community plugin guide](docs/plugins.md) to publish your own command pack.
+
+### Connections
+
+| Provider | Setup |
+| --- | --- |
+| Local | Start Ollama or LM Studio. Use the local OpenAI-compatible base URL such as `http://127.0.0.1:11434/v1` or `http://127.0.0.1:1234/v1`. Load a local model first. |
+| OpenAI | Enter an API key or use [Sign in with ChatGPT](https://developers.openai.com/siwc/token-sharing-open-source) with an eligible account and plan permission. |
+| Gemini | Enter an API key or choose a [Google Desktop OAuth client JSON](https://ai.google.dev/gemini-api/docs/oauth) for an enabled Google Cloud project, then authorize in the browser. |
+| Anthropic | Enter an API key or install the [Claude Platform ant CLI](https://platform.claude.com/docs/en/cli-sdks-libraries/cli/authentication) on PATH and sign in with Claude Console. Enter the model ID when using the CLI. |
+
+Provider usage can incur charges. Forgetting a connection removes its local configuration. Revoke account permissions in your provider and sign out of external CLI tools separately.
+
+## Editor features from [01.02.00](https://github.com/jlmcm/Joetpad/tree/01.02.00)
 
 - File, Edit, View, Save, Find and Settings stay above the tabs. The formatting bar appears over the editor for Markdown notes. Text and code files use the full editor height.
 - Notes start at the left edge and wrap to the window. **Page view** on the right of the top bar centers the writing area. Printing uses US Letter paper with one-inch margins.
@@ -36,7 +55,7 @@ For a picture, PDF or another unsupported document, choose **Open in default app
 
 ## Install on Windows
 
-Sign in to GitHub and choose **Download for Windows** above. GitHub stores this build until 2027-03-12. After that, use the [Windows builds](https://github.com/jlmcm/Joetpad/actions?query=branch%3A01.02.00) or build the source below. Extract the ZIP and run **Joetpad-Setup.exe** on 64-bit Windows. The unsigned installer includes .NET and offers a Visual Studio solution. Windows may show an unknown publisher warning.
+Select the matching successful **Release Joetpad 01.03.00** run above and download **Joetpad-Windows** from Artifacts while signed in. Extract the ZIP and run **Joetpad-Setup.exe** on 64-bit Windows. The unsigned installer includes .NET and offers a Visual Studio solution. Windows may show an unknown publisher warning.
 
 ## Open a folder in its own tab
 

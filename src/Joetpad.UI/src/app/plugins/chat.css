@@ -1,0 +1,28 @@
+:host{display:flex;height:100%;flex-direction:column;color:var(--ink);font:14px/1.5 var(--ui-font)}
+header,.row,.buttons{display:flex;gap:7px;align-items:center}
+header{border-bottom:1px solid var(--border);padding:12px 16px;gap:10px}
+header section{flex:1;min-width:0}
+header small,.target{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+small{font-size:12px;display:block;color:var(--muted);font-weight:400}
+.badge{display:grid;place-items:center;color:white;border-radius:12px;background:#0878de;width:38px;height:38px}
+.log,.connect{overflow:auto;flex:1;scrollbar-width:thin;padding:16px 19px}
+.connect label{font-size:13px;font-weight:600;display:grid;gap:6px;margin:16px 0 5px}
+.connect button,.hello button,header button,.buttons button:not(.primary){border:1px solid var(--border);border-radius:9px}
+.login{width:100%;margin:10px 0 5px}
+.buttons{justify-content:flex-end;margin:20px 0 6px}
+h2{font-size:21px;letter-spacing:-.65px;font-weight:600;margin:5px 0}
+.hello{margin-top:13%;text-align:center;color:var(--muted)}
+.hello h2{color:var(--ink)}.hello button{margin:5px}
+.log p,pre,aside{white-space:pre-wrap;overflow-wrap:anywhere}
+.mine{background:var(--tint);padding:9px 14px;margin-left:auto;width:fit-content;max-width:86%;border-radius:13px 13px 3px 13px}
+pre{font:13px/1.5 Consolas,monospace;background:var(--bar);padding:11px;border-radius:8px}
+summary{color:var(--accent);cursor:pointer}
+aside{margin:5px 17px;padding:7px;color:var(--accent);font-size:13px}
+footer{margin:9px 14px 14px;padding:9px 12px 10px;border:1px solid var(--border);border-radius:16px;box-shadow:0 2px 14px #0000000b}
+.row{gap:3px;margin-bottom:5px}
+.target{margin-left:auto;color:var(--muted);font-size:13px}
+.target input{vertical-align:middle;margin-right:6px}
+textarea{background:transparent;color:inherit;border:0;resize:none;width:100%;padding:10px 4px 3px;font-size:14px}
+textarea:focus{outline:none}
+footer:focus-within{border-color:var(--accent)}
+.send{display:flex;margin-left:auto;border-radius:9px}

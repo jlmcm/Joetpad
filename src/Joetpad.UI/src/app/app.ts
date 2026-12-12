@@ -1,3 +1,5 @@
+import {PluginManager} from './plugins/plugin-manager';
+import {Command,transform} from './plugins/plugin';
 import { ChangeDetectionStrategy, Component, computed, effect, inject, signal, viewChildren } from '@angular/core';
 import { FolderTree } from './workspace/folder-tree';
 import { FileActions } from './workspace/file-actions';
@@ -19,7 +21,7 @@ const keys: Record<string,string> = {
 };
 
 @Component({
-  selector:'jp-root', imports:[HtmlPreview, FileActions, AppBar, TabStrip, FolderTree, Settings, Editor, Toolbar, Icon],
+  selector:'jp-root', imports:[PluginManager,HtmlPreview, FileActions, AppBar, TabStrip, FolderTree, Settings, Editor, Toolbar, Icon],
   changeDetection: ChangeDetectionStrategy.OnPush, templateUrl:'./app.html', styleUrl:'./app.css',
   host:{'(document:keydown)':'key($event)', '(wheel)':'wheel($event)'},
 })
@@ -37,6 +39,27 @@ export class App {
   readonly line = signal('1');
   constructor() {
     window.joetpad?.onAction(action => void this.run(action));
+    window.joetpad?.onEditor((id,action,payload)=>{
+      const reply=(value:Parameters<NonNullable<typeof window.joetpad>['editorReply']>[1])=>window.joetpad?.editorReply(id,value);
+      const ws=this.workspace;
+      const note=ws.current();
+      const editor=this.editor();
+      if (!editor || !ws.hasDocument() || ws.moving()) return reply({error:'Select a document first.'});
+      const title={id:note.id,name:note.name};
+      if(action==='title') return reply(title);
+      if(action==='read') return reply({...title,text:note.markdown});
+      if(action==='apply' && payload) {
+        if(payload.note.id!==note.id || payload.note.text!==note.markdown || payload.note.name!==note.name)
+          return reply({error:'The document changed. Request a new edit to protect your work.'});
+        try {
+          if(ws.viewingHtml()) ws.setHtmlView(false);
+          editor.applyDocument(payload.text);
+          this.ui.toast('Applied Coods edit. Ctrl+Z to undo.');
+          return reply(title);
+        } catch {return reply({error:'Could not apply this change.'});}
+      }
+      return reply({error:'Unsupported editor action.'});
+    });
     void this.workspace.load();
     effect(() => {
       window.joetpad?.command(this.workspace.canFormat() ? 'markdown-on' : 'markdown-off');
@@ -66,7 +89,7 @@ export class App {
       this.dismiss();
       return;
     }
-    if (this.ui.panel() === 'settings') {
+    if (['plugins','settings'].includes(this.ui.panel())) {
       if (e.altKey && e.key === 'ArrowLeft') this.dismiss();
       return;
     }
@@ -111,7 +134,7 @@ export class App {
     }
     try {
       if (!ws.hasDocument() && !(action.startsWith('recent:') || action.startsWith('close:') ||
-          ['new','open','folder','next','previous','close','exit','settings','swagger','saveAll',
+          ['new','open','folder','next','previous','close','exit','settings','plugins','swagger','saveAll',
            'wrap','lineNumbers','spell','status','pageView','in','out','reset'].includes(action))) {
         this.ui.toast('Select a file in the folder first.');
         return;
@@ -141,7 +164,7 @@ export class App {
           this.replacing.set(action==='replace');
           this.show('find'); break;
         case 'goto': this.line.set(String(e?.stats().line || 1)); this.show('goto'); break;
-        case 'link': case 'settings': this.show(action); break;
+        case 'plugins': case 'link': case 'settings': this.show(action); break;
         case 'in': case 'out': case 'reset': this.ui.zoom(action==='in'?10:action==='out'?-10:0); break;
         case 'lineNumbers': case 'wrap': case 'spell': case 'status': case 'pageView':
           this.ui.set({[action]: !this.ui.prefs()[action]});
@@ -152,6 +175,14 @@ export class App {
         default: e?.action(action);
       }
     } catch (error) { this.ui.error(error); }
+  }
+  command(command:Command) {
+    const editor=this.editor();
+    this.dismiss();
+    if (!editor || this.workspace.viewingHtml()) return this.ui.toast('Choose an editable tab first.');
+    const selection=editor.selectedText();
+    if(!selection && command.action!=='insert') return this.ui.toast('Select the text you want to change first.');
+    editor.insert(transform(command,selection));
   }
   submit(value: string) {
     try {

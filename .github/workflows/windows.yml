@@ -1,7 +1,7 @@
 name: Windows
 on:
   push:
-    branches: [main, '01.01.00', '01.02.00']
+    branches: [main, '01.01.00', '01.03.00']
   workflow_dispatch:
 permissions:
   contents: read
@@ -69,6 +69,7 @@ jobs:
             artifacts/Joetpad.png
             artifacts/Folders.png
             artifacts/Settings.png
+            artifacts/Coods.png
             artifacts/VERSION
           if-no-files-found: error
 

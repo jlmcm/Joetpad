@@ -1,3 +1,4 @@
+import type {Catalog,Snapshot} from '../plugins/plugin';
 import type { DropPoint, TabBundle } from './tab-layout';
 import { Injectable } from '@angular/core';
 import { codeForFile } from '../editor/markdown';
@@ -15,6 +16,9 @@ export interface RawPage {
 export type OpenResult = Note | RawPage;
 
 export interface DesktopBridge {
+  plugins(action:string,value?:string|number|boolean):Promise<Catalog>;
+  onEditor(fn:(id:string,action:string,data?:{note:Snapshot;text:string})=>void):void;
+  editorReply(id:string,value:Partial<Snapshot>&{error?:string}):void;
   preferences?: string;
   detached: boolean;
   ready(): void;

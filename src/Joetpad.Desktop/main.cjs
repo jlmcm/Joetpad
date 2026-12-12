@@ -8,6 +8,8 @@ const {Documents} = require('./documents.cjs');
 
 app.setName('Joetpad');
 app.setAppUserModelId('Joetpad.Editor');
+const {Companion}=require('./coods.cjs');
+let companion;
 const windows=new TabWindows(createWindow);
 let userData,settings,preferences='{}';
 const colors = dark => ({color:dark?'#10151e':'#e8eff9',symbolColor:dark?'#f6f6f6':'#1c2636',height:44});
@@ -23,6 +25,7 @@ async function start() {
   userData=app.getPath('userData');
   settings=path.join(userData,'preferences.json');
   try { preferences=fs.readFileSync(settings,'utf8'); JSON.parse(preferences); } catch { preferences='{}'; }
+  companion=new Companion(userData,windows);
   await createWindow();
   const directory=path.join(userData,'Windows');
   if (!fs.existsSync(directory)) return;
@@ -81,6 +84,7 @@ async function createWindow(id,point,receiving=false) {
     return fn(...args);
   });
   const record=windows.attach(win,handle);
+  companion.attach(record,handle,base,partition);
   handle('folder-pick',()=>docs.chooseFolder());
   handle('folder-list',(root,parts)=>docs.folders.list(root,parts));
   handle('folder-read',(root,parts,intent)=>docs.openFromFolder(root,parts,intent));

@@ -1,0 +1,43 @@
+<header>
+  <button aria-label="Back to editor" (click)="back.emit()"><jp-icon name="back"/></button>
+  <img src="joetpad.svg" alt="">Joetpad
+</header>
+<div class="scroll"><article>
+  <h1>Plugins</h1>
+  <p class="description">Choose your desktop companion and add commands to the editor.</p>
+  @if (error()) {<p role="alert">{{error()}}</p>}
+  @if (state(); as data) {
+    <label class="row"><span>Coods <em>Built in</em><small>Click the cat to show or hide chat. Drag to move it, or use its bottom-right corner to resize.</small></span>
+      <input type="checkbox" role="switch" aria-label="Coods" [checked]="data.pet.enabled" (change)="change('enable',!data.pet.enabled)">
+    </label>
+    @if (data.pet.enabled) {
+      <label class="row"><span>Desktop cat<small>Choose one of nine animated cats.</small></span>
+        <select #cat aria-label="Desktop cat" (change)="change('cat',+cat.value)">
+          @for (name of cats;track name) {<option [value]="$index" [selected]="data.pet.cat===$index">{{name}}</option>}
+        </select>
+      </label>
+      <div class="row"><span>Chat and models<small>Connect a provider or use a local model.</small></span>
+        <button (click)="change('reset')">Reset position</button>
+        <button class="primary" (click)="change('chat')">Open chat</button>
+      </div>
+    }
+    <h2>Community</h2>
+    <div class="row"><span>Install a plugin<small>Choose a Joetpad JSON file. Commands run only when you select them.</small></span>
+      <button (click)="change('install')">Install from file</button>
+    </div>
+    @for(plugin of data.items;track plugin.id){
+      <div class="row">
+        <span>{{plugin.name}}<small>{{plugin.id}}</small></span>
+        <button (click)="change('remove',plugin.id)">Remove</button>
+        <input type="checkbox" role="switch" [attr.aria-label]="plugin.name" [checked]="plugin.enabled" (change)="change('toggle',plugin.id)">
+      </div>
+      @if(plugin.enabled){
+        <div class="commands">
+          @for (command of plugin.commands;track $index) {
+            <button [disabled]="command.action==='prompt'&&!data.pet.enabled" (click)="execute(command)">{{command.label}}</button>
+          }
+        </div>
+      }
+    }
+  }
+</article></div>

@@ -1,0 +1,5 @@
+.row button:not(.primary),.commands button{background:var(--control);padding-inline:13px}
+.row button:hover,.commands button:hover{filter:brightness(.92)}
+.commands{display:flex;gap:6px;flex-wrap:wrap;padding-top:15px}
+em{font-style:normal;color:var(--accent);font-size:11px;margin-left:5px}
+[role=alert]{color:var(--accent);overflow-wrap:anywhere}

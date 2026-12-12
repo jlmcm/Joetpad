@@ -21,6 +21,9 @@
         <option value="view" [selected]="ui.prefs().htmlPreview">View</option>
       </select>
     </label>
+    <div class="row"><span>Plugins<small>Manage Coods, model connections and community commands.</small></span>
+      <button class="primary" (click)="ui.panel.set('plugins')">Manage plugins</button>
+    </div>
     <details>
       <summary>
         <span>Font<small>{{ui.prefs().font}}, {{ui.prefs().style}}, {{ui.prefs().size}} px</small></span>

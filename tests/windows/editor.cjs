@@ -35,6 +35,7 @@ async function main() {
     await require('./folders.cjs').checkFolders(app,page,root);
     await require('./html.cjs').checkHtml(app,page,root);
     await require('./window-tabs.cjs').checkWindows(app,page);
+    await require('./coods.cjs').checkCoods(app,page);
     await rich.waitFor();
     const example = [
       '# Weekend project',

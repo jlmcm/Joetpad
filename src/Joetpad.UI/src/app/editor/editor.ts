@@ -1,7 +1,7 @@
 import { AfterViewInit, ChangeDetectionStrategy, Component, ElementRef, OnDestroy, effect, inject, input, signal, untracked, viewChild } from '@angular/core';
 import { EditorView } from 'prosemirror-view';
 import { EditorState, NodeSelection, TextSelection } from 'prosemirror-state';
-import { undoDepth, redoDepth } from 'prosemirror-history';
+import { closeHistory, undoDepth, redoDepth } from 'prosemirror-history';
 import { Note, Mode, supportsMarkdown } from '../workspace/document';
 import { WorkspaceService } from '../workspace/workspace-service';
 import { UiService } from '../workspace/ui-service';
@@ -210,7 +210,17 @@ export class Editor implements AfterViewInit, OnDestroy {
     const {doc,selection:s} = this.view!.state;
     return this.writing ? doc.textBetween(s.from,s.to,'\n') : this.area.value.slice(this.area.selectionStart,this.area.selectionEnd);
   }
-  private insert(text: string) {
+  applyDocument(text:string) {
+    if (this.writing) {
+      const view=this.view!;
+      const content=parser.parse(text).content;
+      view.dispatch(closeHistory(view.state.tr).replaceWith(0,view.state.doc.content.size,content));
+    } else {
+      this.area.select();
+      this.area.insert(text);
+    }
+  }
+  insert(text: string) {
     this.focus();
     if (this.writing) this.view!.dispatch(this.view!.state.tr.insertText(text).scrollIntoView());
     else this.area.insert(text);

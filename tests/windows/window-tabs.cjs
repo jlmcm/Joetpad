@@ -23,7 +23,7 @@ async function checkWindows(app,page) {
   };
   await drag(page,850,65);
   await tab(page).waitFor({state:'detached',timeout:35000});
-  const detached=app.windows().find(w=>w!==page);
+  const detached=app.windows().find(w=>w!==page && w.url().startsWith('http:'));
   assert.ok(detached);
   detached.setDefaultTimeout(15000);
   await tab(detached).waitFor();

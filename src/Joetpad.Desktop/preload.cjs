@@ -1,5 +1,8 @@
 const {contextBridge,ipcRenderer} = require('electron');
 contextBridge.exposeInMainWorld('joetpad', {
+  plugins:(action,value)=>ipcRenderer.invoke('plugins',action,value),
+  onEditor:fn=>ipcRenderer.on('editor-request',(_,id,action,payload)=>fn(id,action,payload)),
+  editorReply:(id,value)=>ipcRenderer.invoke('editor-reply',id,value),
   detached: process.argv.includes('--joetpad-detached'),
   ready: () => ipcRenderer.invoke('tabs-ready'),
   hoverTab: point => ipcRenderer.invoke('tab-hover',point),

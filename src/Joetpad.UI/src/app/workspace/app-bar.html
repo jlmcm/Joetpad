@@ -15,6 +15,7 @@
     <button [disabled]="!workspace.hasDocument()" title="Find (Ctrl+F)" (click)="execute('find')"><jp-icon name="find"/></button>
     <button title="Page view (US Letter)" [attr.aria-pressed]="ui.prefs().pageView" [class.on]="ui.prefs().pageView"
             (click)="execute('pageView')"><jp-icon name="page"/></button>
+    <button title="Plugins" (click)="execute('plugins')"><jp-icon name="puzzle"/></button>
     <button title="Settings" (click)="execute('settings')"><jp-icon name="settings"/></button>
   </div>
 </header>

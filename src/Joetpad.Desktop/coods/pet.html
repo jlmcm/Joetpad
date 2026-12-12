@@ -1,0 +1,18 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'">
+<title>Coods companion</title><style>
+*{box-sizing:border-box}
+body{margin:0;overflow:hidden;background:transparent}
+main{width:100vw;height:100vh;position:relative;touch-action:none;user-select:none}
+canvas{position:absolute;inset:0;width:100%;height:100%;display:block;pointer-events:none;z-index:1}
+.shadow{position:absolute;display:block;transform:translate(-50%,-50%);background:radial-gradient(ellipse closest-side,#281b3882,#44325239 47%,#5544640e 75%,transparent);pointer-events:none;z-index:0}
+button{display:block;position:absolute;z-index:2;border:0;background:none;padding:0;cursor:grab;touch-action:none;border-radius:38% 38% 27% 27%;-webkit-tap-highlight-color:transparent}
+button:active{cursor:grabbing}
+button:focus{outline:none}
+button:focus-visible{outline:2px dashed #5354b5;outline-offset:2px}
+
+#size{z-index:4;right:0;bottom:0;width:18px;height:18px;cursor:nwse-resize;background:linear-gradient(135deg,transparent 45%,#087de7 46% 56%,transparent 57% 65%,#087de7 66% 76%,transparent 77%);border-radius:3px;opacity:0}
+body:hover #size,#size:focus-visible{opacity:1}
+</style></head><body>
+<main><canvas aria-hidden="true"></canvas></main><button id="size" title="Resize Coods" aria-label="Resize Coods"></button>
+<script src="cat.js"></script><script src="move.js"></script></body></html>

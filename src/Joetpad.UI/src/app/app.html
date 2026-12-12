@@ -72,6 +72,7 @@
       </div>
     </footer>
   }
+  @if(ui.panel()==='plugins') {<jp-plugin-manager (back)="dismiss()" (run)="command($event)"/>}
   @if(ui.panel()==='settings') {<jp-settings (back)="dismiss()"/>}
   @if(ui.panel()==='goto'||ui.panel()==='link') {
     <div class="overlay dim" (click)="dismiss()"></div>

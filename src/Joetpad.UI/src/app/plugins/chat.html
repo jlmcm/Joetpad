@@ -1,0 +1,60 @@
+<header>
+  <span class="badge"><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M4 11V4l5 3h6l5-3v7a8 8 0 0 1-16 0Z"/><path d="M8 11v2m8-2v2m-5 2h2"/></svg></span>
+  <section><b>Coods</b><small>{{cat()}} · {{model()||'Choose a model'}}</small></section>
+  @if(!settings()){<button title="New chat" (click)="clear()" [disabled]="!!busy()"><jp-icon name="plus"/></button>}
+  @if(config()){<button [disabled]="!!busy()" (click)="toggle()">{{settings()?'Back':'Connection'}}</button>}
+</header>
+@if(settings() && config(); as config){
+  <section class="connect">
+    <h2>Connection</h2>
+    <label>Provider<select #providerInput aria-label="Provider" [value]="provider()" (change)="choose(providerInput.value)" [disabled]="!!busy()">
+      @for(p of names;track p){<option [value]="p" [selected]="p===provider()">{{providers[p]}}</option>}
+    </select></label>
+    @if(provider()==='local'){
+      <label>Local API base<input #address [value]="base()" (input)="base.set(address.value)"></label>
+      <small>Start Ollama on port 11434 or LM Studio on port 1234. Use a local model with an OpenAI-compatible API.</small>
+    } @else {
+      <button class="login" (click)="connect('login')" [disabled]="!!busy()">Sign in with {{provider()==='openai'?'ChatGPT':providers[provider()]}}</button>
+      <small>{{provider()==='gemini'?'Choose a Google desktop OAuth client JSON, then sign in with Google.':provider()==='anthropic'?'Requires the official Anthropic ant CLI and a Claude Console account.':'Requires an eligible ChatGPT account and plan permission.'}}</small>
+      <label>API key<input #secret type="password" autocomplete="off" [placeholder]="config.ready.includes(provider())?'Connected · enter a key to replace':'Or paste your API key'" [value]="key()" (input)="key.set(secret.value)"></label>
+      <small>Saved with Windows encryption. Provider charges may apply.</small>
+      @if(config.ready.includes(provider())){<button (click)="connect('disconnect')" [disabled]="!!busy()">Forget connection</button>}
+    }
+    <label>Model<input #modelInput list="models" placeholder="Enter a model ID" [value]="model()" (input)="model.set(modelInput.value)"></label>
+    <datalist id="models">@for(name of choices();track $index){<option [value]="name"></option>}</datalist>
+    <div class="buttons">
+      <button (click)="connect('models')" [disabled]="!!busy()">Load models</button>
+      <button class="primary" (click)="connect('save')" [disabled]="!!busy()||!model().trim()||(provider()!=='local'&&!key()&&!config.ready.includes(provider()))">Save connection</button>
+    </div>
+  </section>
+} @else {
+  <section class="log" aria-live="polite">
+    @if(!turns().length) {
+      <div class="hello">
+        <h2>What are you working on?</h2>
+        <p>Ask a question or choose Edit to review a change before applying it.</p>
+        <button (click)="edit.set(true);message.set('Fix typos and keep my tone.')">Fix typos</button>
+        <button (click)="edit.set(false);attach.set(true);message.set('Summarize this document.')">Summarize</button>
+      </div>
+    }
+    @for(turn of turns();track $index){<p [class.mine]="turn.role==='user'">{{turn.content}}</p>}
+    @if(proposal(); as change){
+      <details><summary>Original</summary><pre>{{change.before}}</pre></details>
+      <h3>Proposed edit</h3><pre>{{change.text}}</pre>
+      <div class="buttons"><button (click)="proposal.set(null)">Discard</button>
+        <button class="primary" (click)="apply(change.id!)" [disabled]="!!busy()">Apply edit</button></div>
+    }
+  </section>
+}
+@if(error()){<aside role="alert">{{error()}}</aside>}
+@if(busy()){<aside role="status">{{busy()}}… @if(busy()==='Thinking'){<button (click)="service.cancel()">Stop</button>}</aside>}
+@if(!settings()){
+  <footer>
+    <div class="row"><button [class.on]="!edit()" (click)="edit.set(false)">Chat</button><button [class.on]="edit()" (click)="edit.set(true)">Edit</button>
+      <label class="target"><input type="checkbox" [checked]="attach()||edit()" [disabled]="edit()" (change)="attach.set(!attach())">{{target()?.name||'No document'}}</label>
+    </div>
+    <small>{{edit()||attach()?'Sends the active document and message to ':'Sends chat messages to '}}{{providers[provider()]}}.</small>
+    <textarea #box aria-label="Message Coods" rows="3" [value]="message()" (input)="message.set(box.value)" (keydown)="keydown($event)" [disabled]="!!busy()" placeholder="Message Coods"></textarea>
+    <button class="primary send" [disabled]="!!busy()||!message().trim()||((attach()||edit())&&!target())" (click)="send()">{{edit()?'Preview edit':'Send'}}</button>
+  </footer>
+}
